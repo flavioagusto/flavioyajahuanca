@@ -1,0 +1,15 @@
+---
+import { AUTHOR, SITE } from '../config';
+import { url } from '../utils';
+const year = new Date().getFullYear();
+---
+<footer class="mt-24 border-t border-border">
+	<div class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 px-5 py-10 text-sm text-muted sm:flex-row">
+		<p>© {year} {SITE.title}. Hecho con Astro.</p>
+		<ul class="flex items-center gap-5">
+			<li><a class="link-underline hover:text-fg" href={url('/rss.xml')}>RSS</a></li>
+			<li><a class="link-underline hover:text-fg" href={url('/sitemap-index.xml')}>Sitemap</a></li>
+			<li><a class="link-underline hover:text-fg" href={AUTHOR.github} rel="noopener noreferrer" target="_blank">GitHub</a></li>
+		</ul>
+	</div>
+</footer>
