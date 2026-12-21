@@ -1,0 +1,34 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Pagination from '../../../components/Pagination.astro';
+import PostCard from '../../../components/PostCard.astro';
+import { SITE } from '../../../config';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { collectTags, getPostsWithMeta, slugifyTag, url } from '../../../utils';
+
+export const getStaticPaths = (async ({ paginate }) => {
+	const items = await getPostsWithMeta();
+	const tags = collectTags(items.map((i) => i.post));
+	return tags.flatMap((tag) =>
+		paginate(
+			items.filter((i) => i.post.data.tags.some((t) => slugifyTag(t) === tag.slug)),
+			{ params: { tag: tag.slug }, props: { tag }, pageSize: SITE.postsPerPage },
+		),
+	);
+}) satisfies GetStaticPaths;
+
+const { page, tag } = Astro.props;
+---
+<BaseLayout title={`#${tag.name}`} description={`Posts etiquetados con ${tag.name}.`}>
+	<section class="mx-auto max-w-5xl px-5 pb-6 pt-14 sm:pt-20">
+		<a href={url('/tags/')} class="link-underline text-sm font-medium text-accent">← Todos los tags</a>
+		<h1 class="mt-4 text-4xl font-semibold tracking-tight text-fg">#{tag.name}</h1>
+		<p class="mt-3 text-lg text-muted">{page.total} {page.total === 1 ? 'post' : 'posts'}</p>
+	</section>
+	<section class="mx-auto max-w-5xl px-5 py-6">
+		<div class="grid gap-6 sm:grid-cols-2">
+			{page.data.map(({ post, minutes }, i) => <PostCard {post} {minutes} index={i} />)}
+		</div>
+		<Pagination {page} hrefFor={(n) => url(n === 1 ? `/tags/${tag.slug}/` : `/tags/${tag.slug}/${n}/`)} />
+	</section>
+</BaseLayout>

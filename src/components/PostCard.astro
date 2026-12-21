@@ -1,0 +1,35 @@
+---
+import { Image } from 'astro:assets';
+import { formatDate, url, type Post } from '../utils';
+import TagChip from './TagChip.astro';
+
+interface Props { post: Post; minutes: number; index?: number }
+const { post, minutes, index = 0 } = Astro.props;
+const { title, description, pubDate, tags, cover, coverAlt } = post.data;
+---
+<article
+	class="card group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-surface"
+	data-reveal
+	style={`--d:${(index % 3) * 80}ms`}>
+	{cover && (
+		<div class="aspect-[1200/630] overflow-hidden border-b border-border">
+			<Image class="card-img h-full w-full object-cover" src={cover} alt={coverAlt} widths={[400, 640, 800]} sizes="(min-width: 1024px) 320px, (min-width: 640px) 45vw, 92vw" loading="lazy" />
+		</div>
+	)}
+	<div class="flex flex-1 flex-col gap-3 p-5">
+		<p class="flex items-center gap-2 text-xs text-muted">
+			<time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+			<span aria-hidden="true">·</span>
+			<span>{minutes} min de lectura</span>
+		</p>
+		<h3 class="text-lg font-semibold leading-snug tracking-tight text-fg">
+			<a href={url(`/blog/${post.id}/`)} class="after:absolute after:inset-0 after:content-['']">{title}</a>
+		</h3>
+		<p class="line-clamp-3 text-sm leading-relaxed text-muted">{description}</p>
+		{tags.length > 0 && (
+			<ul class="relative z-10 mt-auto flex flex-wrap gap-1.5 pt-1">
+				{tags.map((t) => <li><TagChip name={t} /></li>)}
+			</ul>
+		)}
+	</div>
+</article>

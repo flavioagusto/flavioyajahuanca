@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { url } from '../utils';
+---
+<BaseLayout title="Buscar" description="Busca en todos los posts del blog.">
+	<section class="mx-auto max-w-[68ch] px-5 pb-10 pt-14 sm:pt-20">
+		<h1 class="text-4xl font-semibold tracking-tight text-fg">Buscar</h1>
+		<div id="search" class="pagefind-ui mt-8" data-bundle={url('/pagefind/')}></div>
+		<p id="search-dev" hidden class="mt-4 rounded-xl border border-border bg-surface p-4 text-sm text-muted">
+			El índice de búsqueda se genera al construir el sitio. Ejecuta <code>npm run build &amp;&amp; npm run preview</code> para probarlo.
+		</p>
+	</section>
+	<script>
+		document.addEventListener('astro:page-load', async () => {
+			const box = document.getElementById('search');
+			if (!box || box.dataset.ready) return;
+			box.dataset.ready = '1';
+			const bundle = box.dataset.bundle!;
+			try {
+				const css = document.createElement('link');
+				css.rel = 'stylesheet';
+				css.href = `${bundle}pagefind-ui.css`;
+				document.head.appendChild(css);
+				await new Promise<void>((ok, fail) => {
+					const s = document.createElement('script');
+					s.src = `${bundle}pagefind-ui.js`;
+					s.onload = () => ok();
+					s.onerror = () => fail();
+					document.head.appendChild(s);
+				});
+				// @ts-expect-error PagefindUI lo define el script cargado
+				new PagefindUI({ element: '#search', showImages: false, bundlePath: bundle, translations: {
+					placeholder: 'Buscar en el blog…', clear_search: 'Limpiar', load_more: 'Cargar más resultados',
+					search_label: 'Buscar', filters_label: 'Filtros', zero_results: 'Sin resultados para [SEARCH_TERM]',
+					many_results: '[COUNT] resultados para [SEARCH_TERM]', one_result: '[COUNT] resultado para [SEARCH_TERM]',
+					searching: 'Buscando [SEARCH_TERM]…',
+				} });
+			} catch {
+				document.getElementById('search-dev')!.hidden = false;
+			}
+		});
+	</script>
+</BaseLayout>

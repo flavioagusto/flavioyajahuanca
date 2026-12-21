@@ -1,4 +1,4 @@
-import { getCollection, type CollectionEntry } from 'astro:content';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
 import { SITE } from './config';
 
 export type Post = CollectionEntry<'blog'>;
@@ -51,3 +51,16 @@ const dateFmt = new Intl.DateTimeFormat('es-PE', {
 	timeZone: 'UTC',
 });
 export const formatDate = (d: Date) => dateFmt.format(d);
+
+export type PostMeta = { post: Post; minutes: number };
+
+/** Posts con su tiempo de lectura calculado (remark plugin). */
+export async function getPostsWithMeta(): Promise<PostMeta[]> {
+	const posts = await getPosts();
+	return Promise.all(
+		posts.map(async (post) => {
+			const { remarkPluginFrontmatter } = await render(post);
+			return { post, minutes: (remarkPluginFrontmatter.minutes as number) ?? 1 };
+		}),
+	);
+}

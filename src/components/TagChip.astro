@@ -1,0 +1,11 @@
+---
+import { slugifyTag, url } from '../utils';
+interface Props { name: string; active?: boolean; count?: number }
+const { name, active = false, count } = Astro.props;
+---
+<a
+	href={url(`/tags/${slugifyTag(name)}/`)}
+	class:list={[
+		'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors',
+		active ? 'bg-accent text-accent-fg' : 'bg-accent-soft text-accent hover:bg-accent hover:text-accent-fg',
+	]}>#{name}{count !== undefined && <span class="opacity-70">· {count}</span>}</a>
