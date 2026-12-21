@@ -56,12 +56,12 @@ export const TRABAJANDO: Trabajo[] = [
 		progreso: 25,
 	},
 	{
-		slug: 'oraculo-manual',
+		slug: 'meditaciones',
 		tipo: 'libro',
-		titulo: 'Oráculo manual y arte de prudencia',
-		corto: 'Oráculo manual (Gracián)',
-		fuente: 'Baltasar Gracián',
-		progreso: 25,
+		titulo: 'Meditaciones',
+		corto: 'Meditaciones (Marco Aurelio)',
+		fuente: 'Marco Aurelio',
+		progreso: 0,
 	},
 	{
 		slug: 'tesis',
