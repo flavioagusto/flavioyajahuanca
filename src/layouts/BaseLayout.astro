@@ -16,30 +16,32 @@ interface Props {
 	noindex?: boolean;
 	/** Muestra la barra de progreso de lectura (posts). */
 	reading?: boolean;
+	/** Pantalla completa sin footer (vista Reels). */
+	bare?: boolean;
 }
-const { reading = false, ...head } = Astro.props;
+const { reading = false, bare = false, ...head } = Astro.props;
 ---
 <!doctype html>
 <html lang={SITE.lang}>
 	<head>
 		<BaseHead {...head} />
 	</head>
-	<body class="flex min-h-screen flex-col">
+	<body class:list={['flex flex-col', bare ? 'h-dvh overflow-hidden' : 'min-h-screen']}>
 		<a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-accent-fg">Saltar al contenido</a>
 		{reading && <div data-progress aria-hidden="true" class="fixed inset-x-0 top-0 z-50 h-[3px] origin-left bg-accent" style="transform: scaleX(0)"></div>}
 		<Header />
-		<main id="contenido" class="flex-1">
+		<main id="contenido" class:list={['flex-1', bare && 'min-h-0']}>
 			<slot />
 		</main>
-		<Footer />
+		{!bare && <Footer />}
 		<SearchDialog />
-		<button
+		{!bare && <button
 			type="button"
 			data-to-top
 			aria-label="Volver arriba"
 			class="pointer-events-none fixed bottom-6 right-6 z-40 inline-flex size-11 translate-y-3 items-center justify-center rounded-full border border-border bg-surface/90 text-muted opacity-0 shadow-lg backdrop-blur transition duration-300 hover:border-accent hover:text-accent data-[show]:pointer-events-auto data-[show]:translate-y-0 data-[show]:opacity-100">
 			<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
-		</button>
+		</button>}
 		<script>
 			// Barra de progreso de lectura y botón "volver arriba" (un solo listener)
 			let ticking = false;
