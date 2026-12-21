@@ -26,6 +26,7 @@ const { page, tag } = Astro.props;
 		<p class="mt-3 text-lg text-muted">{page.total} {page.total === 1 ? 'post' : 'posts'}</p>
 	</section>
 	<section class="mx-auto max-w-5xl px-5 py-6">
+		<h2 class="sr-only">Posts</h2>
 		<div class="grid gap-6 sm:grid-cols-2">
 			{page.data.map(({ post, minutes }, i) => <PostCard {post} {minutes} index={i} />)}
 		</div>

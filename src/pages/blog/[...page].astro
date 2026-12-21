@@ -25,6 +25,7 @@ const { page, tags } = Astro.props;
 		</ul>
 	</section>
 	<section class="mx-auto max-w-5xl px-5 py-6">
+		<h2 class="sr-only">Posts</h2>
 		<div class="grid gap-6 sm:grid-cols-2">
 			{page.data.map(({ post, minutes }, i) => <PostCard {post} {minutes} index={i} />)}
 		</div>

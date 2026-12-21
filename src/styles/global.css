@@ -198,9 +198,14 @@ body {
 }
 /* Tablas con scroll horizontal en móvil */
 .prose :where(table) {
-	display: block;
-	overflow-x: auto;
+	width: 100%;
 	font-size: 0.95rem;
+}
+@media (max-width: 640px) {
+	.prose :where(table) {
+		display: block;
+		overflow-x: auto;
+	}
 }
 
 /* Shiki: temas claro/oscuro por variables CSS */
@@ -224,6 +229,10 @@ body {
 .dark .astro-code,
 .dark .astro-code span {
 	color: var(--shiki-dark);
+}
+/* Ajuste de contraste (WCAG AA) para un token naranja de github-light */
+html:not(.dark) .astro-code span[style*="--shiki-light:#E36209"] {
+	color: #b04a00;
 }
 .astro-code code {
 	font-family: inherit;
