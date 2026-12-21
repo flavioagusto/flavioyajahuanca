@@ -1,5 +1,6 @@
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import { SITE } from './config';
+import { TRABAJANDO } from './data/trabajando';
 
 export type Post = CollectionEntry<'blog'>;
 
@@ -63,4 +64,24 @@ export async function getPostsWithMeta(): Promise<PostMeta[]> {
 			return { post, minutes: (remarkPluginFrontmatter.minutes as number) ?? 1 };
 		}),
 	);
+}
+
+/**
+ * Posts agrupados por trabajo (slug de src/data/trabajando.ts), del más nuevo al más antiguo.
+ * Falla la compilación si un post usa un slug que no existe, para detectar errores de tipeo.
+ */
+export function groupPostsByTrabajo(items: PostMeta[]): Map<string, PostMeta[]> {
+	const valid = new Set(TRABAJANDO.map((t) => t.slug));
+	const map = new Map<string, PostMeta[]>(TRABAJANDO.map((t) => [t.slug, []]));
+	for (const item of items) {
+		for (const slug of item.post.data.trabajo) {
+			if (!valid.has(slug)) {
+				throw new Error(
+					`El post "${item.post.id}" usa trabajo: '${slug}', que no existe en src/data/trabajando.ts. Slugs válidos: ${[...valid].join(', ')}`,
+				);
+			}
+			map.get(slug)!.push(item);
+		}
+	}
+	return map;
 }

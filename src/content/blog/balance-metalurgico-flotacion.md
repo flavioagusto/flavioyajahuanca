@@ -3,6 +3,7 @@ title: 'Recuperación y balance metalúrgico en flotación'
 description: 'Cómo calcular la recuperación y la razón de concentración de un circuito de flotación con solo tres leyes, y automatizarlo en Python.'
 pubDate: 2026-12-18
 tags: ['metalurgia', 'minería', 'python']
+trabajo: ['wills-mineral-processing']
 cover: ../../assets/covers/flotacion.svg
 coverAlt: 'Burbujas translúcidas ascendiendo sobre un fondo índigo oscuro'
 ---

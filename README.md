@@ -136,9 +136,23 @@ Mientras estén vacíos, la sección de comentarios no aparece. El tema de Giscu
 
 ## Portada
 
-- **Reels a la derecha:** los posts aparecen en un carril vertical dentro de un marco tipo celular (debajo del saludo en móvil). Se desliza ahí mismo, sin entrar al blog.
-- **En qué estoy trabajando:** libros, cursos y proyectos en marcha. Edita la lista en [`src/data/trabajando.ts`](src/data/trabajando.ts): cada elemento es una tarjeta (tipo, título, autor o plataforma, nota, progreso de 0 a 100, estado y enlace opcional), en el mismo orden en que los escribas. Si dejas la lista vacía, la sección se oculta.
+- **Reels:** fila horizontal de tarjetas verticales (estilo YouTube Shorts / Instagram Reels). Al tocar una se abre el visor a pantalla completa justo en ese post (`/blog/?reel=<slug-del-post>`).
+- **En qué estoy trabajando:** libros, cursos, certificaciones, tesis y proyectos en marcha. Se editan en [`src/data/trabajando.ts`](src/data/trabajando.ts) (aparecen en el mismo orden). Cada uno tiene su página en `/trabajando/<slug>/` con todos los posts relacionados.
 - **Temas:** se editan en `TOPICS` de `src/config.ts`.
+
+### Relacionar un post con algo en lo que estás trabajando
+
+Añade el campo `trabajo` al frontmatter del post con uno o varios `slug` de `src/data/trabajando.ts`:
+
+```md
+---
+title: 'Mis apuntes del capítulo de flotación'
+trabajo: ['wills-mineral-processing']
+# ...
+---
+```
+
+El post aparecerá en la página de ese trabajo, la tarjeta de la portada mostrará cuántos posts tiene, y el post llevará una etiqueta que enlaza de vuelta. Si escribes mal un slug, `npm run build` falla y te dice cuáles son válidos.
 
 ## Vista Reels (`/blog/`)
 

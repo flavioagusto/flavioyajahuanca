@@ -8,7 +8,7 @@ const items = await getPostsWithMeta();
 ---
 <BaseLayout title="Blog" description="Todos los posts del blog, uno tras otro." bare>
 	<h1 class="sr-only">Blog</h1>
-	<ReelsFeed {items} mode="page">
+	<ReelsFeed {items}>
 		<ViewToggle current="reels" class="absolute right-4 top-4 z-20 sm:right-6" />
 	</ReelsFeed>
 </BaseLayout>

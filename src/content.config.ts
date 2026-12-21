@@ -14,6 +14,8 @@ const blog = defineCollection({
 			cover: image().optional(),
 			coverAlt: z.string().default(''),
 			draft: z.boolean().default(false),
+			/** Slugs de src/data/trabajando.ts con los que se relaciona el post */
+			trabajo: z.array(z.string()).default([]),
 		}),
 });
 

@@ -7,6 +7,8 @@ import Giscus from '../../components/Giscus.astro';
 import TableOfContents from '../../components/TableOfContents.astro';
 import TagChip from '../../components/TagChip.astro';
 import { AUTHOR } from '../../config';
+import { getTrabajo, TIPO_INFO } from '../../data/trabajando';
+import Icon from '../../components/Icon.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { formatDate, getPosts, slugifyTag, url, type Post } from '../../utils';
 
@@ -34,6 +36,7 @@ const { post, newer, older, related } = Astro.props;
 const { Content, headings, remarkPluginFrontmatter } = await render(post);
 const { title, description, pubDate, updatedDate, tags, cover, coverAlt } = post.data;
 const minutes = remarkPluginFrontmatter.minutes as number;
+const trabajos = post.data.trabajo.map(getTrabajo).filter((t) => t !== undefined);
 ---
 <BaseLayout {title} {description} type="article" image={`/og/${post.id}.png`} publishedTime={pubDate} modifiedTime={updatedDate} {tags} reading>
 	<article class="mx-auto max-w-5xl px-5 pt-12 sm:pt-16">
@@ -51,6 +54,19 @@ const minutes = remarkPluginFrontmatter.minutes as number;
 							<span>{minutes} min de lectura</span>
 						</p>
 						{tags.length > 0 && <ul class="mt-4 flex flex-wrap gap-1.5" data-pagefind-ignore>{tags.map((t) => <li><TagChip name={t} /></li>)}</ul>}
+						{trabajos.length > 0 && (
+							<ul class="mt-4 flex flex-wrap gap-2" data-pagefind-ignore aria-label="Relacionado con">
+								{trabajos.map((t) => (
+									<li>
+										<a href={url(`/trabajando/${t.slug}/`)} class="group inline-flex items-center gap-2 rounded-xl border border-border bg-surface py-1.5 pl-1.5 pr-3 text-sm transition hover:border-accent">
+											<span class="inline-flex size-7 items-center justify-center rounded-lg bg-accent-soft text-accent transition-colors group-hover:bg-accent group-hover:text-accent-fg"><Icon name={TIPO_INFO[t.tipo].icon} class="size-4" /></span>
+											<span class="text-muted">{TIPO_INFO[t.tipo].label}:</span>
+											<span class="font-medium text-fg group-hover:text-accent">{t.titulo}</span>
+										</a>
+									</li>
+								))}
+							</ul>
+						)}
 					</header>
 
 					{cover && (

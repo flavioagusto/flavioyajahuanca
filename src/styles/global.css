@@ -489,6 +489,32 @@ dialog.search-dialog::backdrop {
 	}
 }
 
+/* Fila de reels en la portada */
+.reels-shelf {
+	scrollbar-width: none;
+}
+.reels-shelf::-webkit-scrollbar {
+	display: none;
+}
+@media (min-width: 40rem) {
+	/* Desvanece el borde derecho para insinuar que hay más */
+	.reels-shelf {
+		mask-image: linear-gradient(to right, #000 calc(100% - 4rem), transparent);
+	}
+	.reels-shelf[data-end] {
+		mask-image: none;
+	}
+}
+.shelf-card {
+	transition:
+		transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+		box-shadow 0.35s ease;
+}
+.shelf-card:hover {
+	transform: translateY(-4px);
+	box-shadow: 0 20px 40px -20px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
 /* Pagefind UI integrado con los tokens del sitio */
 .pagefind-ui {
 	--pagefind-ui-scale: 0.95;

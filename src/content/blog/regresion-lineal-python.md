@@ -3,6 +3,7 @@ title: 'Regresión lineal desde cero con NumPy'
 description: 'Implementamos mínimos cuadrados ordinarios paso a paso, sin scikit-learn, para entender qué hace realmente el modelo.'
 pubDate: 2026-12-10
 tags: ['ciencia de datos', 'python']
+trabajo: ['ibm-data-science']
 cover: ../../assets/covers/regresion.svg
 coverAlt: 'Puntos dispersos con una recta de ajuste sobre un fondo índigo'
 ---
