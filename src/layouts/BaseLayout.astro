@@ -2,6 +2,7 @@
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import SearchDialog from '../components/SearchDialog.astro';
 import { SITE } from '../config';
 
 interface Props {
@@ -13,21 +14,56 @@ interface Props {
 	modifiedTime?: Date;
 	tags?: string[];
 	noindex?: boolean;
+	/** Muestra la barra de progreso de lectura (posts). */
+	reading?: boolean;
 }
+const { reading = false, ...head } = Astro.props;
 ---
 <!doctype html>
 <html lang={SITE.lang}>
 	<head>
-		<BaseHead {...Astro.props} />
+		<BaseHead {...head} />
 	</head>
 	<body class="flex min-h-screen flex-col">
 		<a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-accent-fg">Saltar al contenido</a>
+		{reading && <div data-progress aria-hidden="true" class="fixed inset-x-0 top-0 z-50 h-[3px] origin-left bg-accent" style="transform: scaleX(0)"></div>}
 		<Header />
 		<main id="contenido" class="flex-1">
 			<slot />
 		</main>
 		<Footer />
+		<SearchDialog />
+		<button
+			type="button"
+			data-to-top
+			aria-label="Volver arriba"
+			class="pointer-events-none fixed bottom-6 right-6 z-40 inline-flex size-11 translate-y-3 items-center justify-center rounded-full border border-border bg-surface/90 text-muted opacity-0 shadow-lg backdrop-blur transition duration-300 hover:border-accent hover:text-accent data-[show]:pointer-events-auto data-[show]:translate-y-0 data-[show]:opacity-100">
+			<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
+		</button>
 		<script>
+			// Barra de progreso de lectura y botón "volver arriba" (un solo listener)
+			let ticking = false;
+			const onScroll = () => {
+				if (ticking) return;
+				ticking = true;
+				requestAnimationFrame(() => {
+					ticking = false;
+					const y = window.scrollY;
+					const max = document.documentElement.scrollHeight - innerHeight;
+					const bar = document.querySelector<HTMLElement>('[data-progress]');
+					if (bar) bar.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
+					document.querySelector('[data-to-top]')?.toggleAttribute('data-show', y > 700);
+				});
+			};
+			addEventListener('scroll', onScroll, { passive: true });
+			document.addEventListener('astro:page-load', onScroll);
+			document.addEventListener('click', (e) => {
+				if ((e.target as HTMLElement).closest('[data-to-top]')) {
+					const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+					scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+				}
+			});
+
 			// Aparición suave al hacer scroll. Se reinicia en cada navegación.
 			document.addEventListener('astro:page-load', () => {
 				const els = document.querySelectorAll<HTMLElement>('[data-reveal]');

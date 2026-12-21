@@ -1,14 +1,18 @@
 /**
  * Ajustes centrales del sitio. Cambia aquí tus datos y se actualiza todo.
  */
-const GITHUB_USER = 'tu-usuario'; // <- tu usuario de GitHub
-const REPO = `${GITHUB_USER}.github.io`; // repo de usuario => sin "base"
+const GITHUB_USER = 'flavioagusto';
+const REPO = 'flavioyajahuanca';
 
 export const SITE = {
-	/** URL final del sitio (si usas dominio propio, ponlo aquí). */
+	/** URL final del sitio, sin subruta (si usas dominio propio, ponlo aquí). */
 	url: `https://${GITHUB_USER}.github.io`,
-	/** Subruta. '/' para repo usuario.github.io; '/nombre-repo' si va en subruta. */
-	base: '/',
+	/**
+	 * Subruta donde vive el sitio. Como el repo NO se llama `usuario.github.io`,
+	 * GitHub Pages lo publica en https://flavioagusto.github.io/flavioyajahuanca/
+	 * Con dominio propio, cámbialo a '/'.
+	 */
+	base: `/${REPO}`,
 	title: 'Flavio Yajahuanca',
 	description:
 		'Ciencia de datos, minería y metalurgia, programación y proyectos personales, desde la mirada de un ingeniero químico.',
@@ -32,7 +36,7 @@ export const REPO_URL = `https://github.com/${GITHUB_USER}/${REPO}`;
  * Mientras estén vacíos, los comentarios no se muestran.
  */
 export const GISCUS = {
-	repo: '', // ej. 'tu-usuario/tu-usuario.github.io'
+	repo: '', // ej. 'flavioagusto/flavioyajahuanca'
 	repoId: '',
 	category: 'Announcements',
 	categoryId: '',
@@ -44,3 +48,14 @@ export const NAV = [
 	{ href: '/tags/', label: 'Tags' },
 	{ href: '/sobre-mi/', label: 'Sobre mí' },
 ];
+
+/**
+ * Temas destacados en la portada. `tag` debe coincidir con un tag de tus posts.
+ * Iconos disponibles: chart, flask, code, spark.
+ */
+export const TOPICS = [
+	{ tag: 'ciencia de datos', title: 'Ciencia de datos', desc: 'Modelos, estadística aplicada y visualización con Python.', icon: 'chart' },
+	{ tag: 'metalurgia', title: 'Minería y metalurgia', desc: 'Flotación, balances metalúrgicos y análisis de planta.', icon: 'flask' },
+	{ tag: 'programación', title: 'Programación', desc: 'Herramientas, automatización y buenas prácticas.', icon: 'code' },
+	{ tag: 'proyectos', title: 'Proyectos', desc: 'Lo que construyo por curiosidad en mis ratos libres.', icon: 'spark' },
+] as const;

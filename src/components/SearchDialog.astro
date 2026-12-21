@@ -1,0 +1,56 @@
+---
+import { url } from '../utils';
+---
+<dialog id="search-dialog" class="search-dialog" aria-label="Buscar en el blog">
+	<div class="mb-3 flex items-center justify-between">
+		<p class="text-sm font-semibold text-fg">Buscar</p>
+		<button type="button" data-search-close class="kbd cursor-pointer hover:text-fg" aria-label="Cerrar búsqueda">Esc</button>
+	</div>
+	<div class="pagefind-ui" data-search-mount data-bundle={url('/pagefind/')}></div>
+	<p data-search-dev hidden class="rounded-xl border border-border bg-bg p-4 text-sm text-muted">
+		El índice de búsqueda se genera al construir el sitio. Ejecuta <code class="font-mono text-fg">npm run build &amp;&amp; npm run preview</code> para probarlo.
+	</p>
+</dialog>
+
+<script>
+	import { mountSearch } from '../scripts/search';
+
+	async function openSearch() {
+		const dialog = document.getElementById('search-dialog') as HTMLDialogElement | null;
+		if (!dialog) return;
+		if (!dialog.open) dialog.showModal();
+		const mount = dialog.querySelector<HTMLElement>('[data-search-mount]')!;
+		const ok = await mountSearch(mount, true);
+		dialog.querySelector<HTMLElement>('[data-search-dev]')!.hidden = ok;
+	}
+
+	const isTyping = (el: EventTarget | null) =>
+		el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+
+	document.addEventListener('click', (e) => {
+		const t = e.target as HTMLElement;
+		if (t.closest('[data-search-open]')) {
+			e.preventDefault();
+			openSearch();
+			return;
+		}
+		const dialog = document.getElementById('search-dialog') as HTMLDialogElement | null;
+		// Clic en el fondo (fuera de la caja) o en "Esc": cerrar
+		if (dialog?.open && (t === dialog || t.closest('[data-search-close]'))) dialog.close();
+	});
+
+	document.addEventListener('keydown', (e) => {
+		if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+			e.preventDefault();
+			openSearch();
+		} else if (e.key === '/' && !isTyping(e.target)) {
+			e.preventDefault();
+			openSearch();
+		}
+	});
+
+	// Al navegar a un resultado, cerrar el diálogo
+	document.addEventListener('astro:before-preparation', () => {
+		(document.getElementById('search-dialog') as HTMLDialogElement | null)?.close();
+	});
+</script>

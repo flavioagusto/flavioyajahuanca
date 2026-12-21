@@ -58,4 +58,7 @@ def flotacion(f: float, c: float, t: float, alimentacion: float = 1000.0) -> dic
 print(flotacion(f=1.20, c=25.0, t=0.15))
 ```
 
+> [!WARNING]
+> La fórmula de las tres leyes es muy sensible cuando $f$ está cerca de $t$: un error pequeño en el análisis del relave cambia mucho la recuperación calculada.
+
 En la práctica las leyes tienen error de muestreo y análisis, así que lo interesante es propagar esa incertidumbre. Eso lo dejamos para un próximo post.

@@ -41,6 +41,7 @@ beta0, beta1 = ajustar_ols(x, y)
 print(f"y = {beta0:.2f} + {beta1:.2f}x")
 ```
 
+> [!TIP]
 > Usamos `np.linalg.lstsq` en lugar de calcular la inversa a mano: es más estable cuando las columnas están correlacionadas.
 
 ## ¿Qué tan bueno es el ajuste?

@@ -1,36 +1,79 @@
 ---
 import { Image } from 'astro:assets';
 import avatar from '../assets/avatar.svg';
+import FeaturedPost from '../components/FeaturedPost.astro';
+import Icon from '../components/Icon.astro';
 import PostCard from '../components/PostCard.astro';
-import { AUTHOR, SITE } from '../config';
+import { AUTHOR, SITE, TOPICS } from '../config';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getPostsWithMeta, url } from '../utils';
+import { collectTags, getPostsWithMeta, slugifyTag, url } from '../utils';
 
-const latest = (await getPostsWithMeta()).slice(0, 3);
+const all = await getPostsWithMeta();
+const [featured, ...rest] = all;
+const recent = rest.slice(0, 4);
+const tagCounts = new Map(collectTags(all.map((i) => i.post)).map((t) => [t.slug, t.count]));
+const topics = TOPICS.map((t) => ({ ...t, slug: slugifyTag(t.tag), count: tagCounts.get(slugifyTag(t.tag)) ?? 0 }));
 ---
 <BaseLayout>
-	<section class="mx-auto max-w-5xl px-5 pb-10 pt-16 sm:pt-24">
-		<div class="flex flex-col items-start gap-8 sm:flex-row sm:items-center">
-			<Image src={avatar} alt={`Foto de ${AUTHOR.name}`} width={112} height={112} class="size-28 shrink-0 rounded-full border border-border object-cover ring-4 ring-accent-soft" loading="eager" />
-			<div>
-				<p class="text-sm font-medium text-accent">{AUTHOR.role}</p>
-				<h1 class="mt-2 text-4xl font-semibold tracking-tight text-fg sm:text-5xl">Hola, soy {AUTHOR.name.split(' ')[0]}.</h1>
-				<p class="mt-4 max-w-[52ch] text-lg leading-relaxed text-muted">{SITE.description}</p>
-				<div class="mt-6 flex flex-wrap gap-3 text-sm font-medium">
-					<a href={url('/blog/')} class="rounded-full bg-accent px-5 py-2.5 text-accent-fg transition hover:opacity-90">Leer el blog</a>
-					<a href={url('/sobre-mi/')} class="rounded-full border border-border px-5 py-2.5 text-fg transition hover:border-accent hover:text-accent">Sobre mí</a>
+	<!-- Portada -->
+	<section class="relative overflow-hidden border-b border-border/60">
+		<div aria-hidden="true" class="hero-grid pointer-events-none absolute inset-0"></div>
+		<div aria-hidden="true" class="pointer-events-none absolute -top-48 left-1/2 h-[30rem] w-[60rem] -translate-x-1/2 rounded-full bg-accent/15 blur-3xl"></div>
+		<div class="relative mx-auto max-w-5xl px-5 pb-16 pt-16 sm:pb-24 sm:pt-24">
+			<div class="flex flex-col items-start gap-8 sm:flex-row sm:items-center">
+				<Image src={avatar} alt={`Foto de ${AUTHOR.name}`} width={120} height={120} class="size-28 shrink-0 rounded-full border border-border object-cover shadow-xl ring-4 ring-accent-soft sm:size-30" loading="eager" />
+				<div>
+					<p class="inline-flex items-center gap-2 rounded-full border border-border bg-surface/70 px-3 py-1 text-xs font-medium text-muted backdrop-blur">
+						<span class="size-1.5 rounded-full bg-accent"></span>{AUTHOR.role}
+					</p>
+					<h1 class="mt-4 text-4xl font-semibold tracking-tight text-fg sm:text-6xl">
+						Hola, soy <span class="bg-gradient-to-r from-accent to-fg bg-clip-text text-transparent">{AUTHOR.name.split(' ')[0]}</span>.
+					</h1>
+					<p class="mt-5 max-w-[54ch] text-lg leading-relaxed text-muted">{SITE.description}</p>
+					<div class="mt-7 flex flex-wrap items-center gap-3 text-sm font-medium">
+						<a href={url('/blog/')} class="group inline-flex items-center gap-1.5 rounded-full bg-accent px-5 py-2.5 text-accent-fg shadow-lg shadow-accent/20 transition hover:opacity-90">
+							Leer el blog
+							<svg class="size-4 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+						</a>
+						<a href={url('/sobre-mi/')} class="rounded-full border border-border bg-surface/70 px-5 py-2.5 text-fg backdrop-blur transition hover:border-accent hover:text-accent">Sobre mí</a>
+						<span class="mx-1 hidden h-5 w-px bg-border sm:block" aria-hidden="true"></span>
+						<a href={AUTHOR.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" class="inline-flex size-10 items-center justify-center rounded-full text-muted transition hover:bg-accent-soft hover:text-accent"><Icon name="github" /></a>
+						<a href={url('/rss.xml')} aria-label="RSS" class="inline-flex size-10 items-center justify-center rounded-full text-muted transition hover:bg-accent-soft hover:text-accent"><Icon name="rss" /></a>
+					</div>
 				</div>
 			</div>
 		</div>
 	</section>
 
-	<section class="mx-auto max-w-5xl px-5 py-10">
+	<!-- Lo más reciente -->
+	<section class="mx-auto max-w-5xl px-5 pt-16">
 		<div class="mb-8 flex items-end justify-between">
-			<h2 class="text-2xl font-semibold tracking-tight text-fg">Últimos posts</h2>
+			<h2 class="text-2xl font-semibold tracking-tight text-fg">Lo más reciente</h2>
 			<a href={url('/blog/')} class="link-underline text-sm font-medium text-accent">Ver todos →</a>
 		</div>
-		<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-			{latest.map(({ post, minutes }, i) => <PostCard {post} {minutes} index={i} />)}
+		{featured && <FeaturedPost post={featured.post} minutes={featured.minutes} />}
+		{recent.length > 0 && (
+			<div class="mt-6 grid gap-6 sm:grid-cols-2">
+				{recent.map(({ post, minutes }, i) => <PostCard {post} {minutes} index={i} />)}
+			</div>
+		)}
+	</section>
+
+	<!-- Temas -->
+	<section class="mx-auto max-w-5xl px-5 pt-20">
+		<h2 class="text-2xl font-semibold tracking-tight text-fg">Temas</h2>
+		<p class="mt-2 text-muted">Lo que encontrarás por aquí.</p>
+		<div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+			{topics.map((t, i) => (
+				<a href={url(t.count ? `/tags/${t.slug}/` : '/blog/')} class="card group flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5" data-reveal style={`--d:${i * 70}ms`}>
+					<span class="inline-flex size-10 items-center justify-center rounded-xl bg-accent-soft text-accent transition-colors group-hover:bg-accent group-hover:text-accent-fg">
+						<Icon name={t.icon} />
+					</span>
+					<h3 class="font-semibold tracking-tight text-fg">{t.title}</h3>
+					<p class="text-sm leading-relaxed text-muted">{t.desc}</p>
+					<p class="mt-auto pt-1 text-xs font-medium text-accent">{t.count} {t.count === 1 ? 'post' : 'posts'} →</p>
+				</a>
+			))}
 		</div>
 	</section>
 </BaseLayout>

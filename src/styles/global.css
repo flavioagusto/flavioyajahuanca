@@ -155,7 +155,7 @@ body {
 	font-size: 1.0625rem;
 	line-height: 1.8;
 }
-.prose :where(a):not(.no-underline-anim) {
+.prose :where(a):not(.heading-anchor) {
 	font-weight: 500;
 	text-decoration: none;
 	background-image: linear-gradient(currentColor, currentColor);
@@ -164,7 +164,7 @@ body {
 	background-size: 100% 1px;
 	transition: background-size 0.25s ease;
 }
-.prose :where(a):hover {
+.prose :where(a):not(.heading-anchor):hover {
 	background-size: 100% 2px;
 }
 .prose :where(h2, h3, h4) {
@@ -247,6 +247,7 @@ html:not(.dark) .astro-code span[style*="--shiki-light:#E36209"] {
 }
 .code-block .astro-code {
 	margin: 0;
+	padding-top: 2.1rem;
 }
 .code-copy {
 	position: absolute;
@@ -286,6 +287,115 @@ html:not(.dark) .astro-code span[style*="--shiki-light:#E36209"] {
 	overflow-x: auto;
 	overflow-y: hidden;
 	padding: 0.25rem 0;
+}
+
+/* Anclas en los títulos */
+.prose .heading-anchor {
+	margin-left: 0.35em;
+	color: var(--muted);
+	font-weight: 400;
+	text-decoration: none;
+	opacity: 0;
+	transition: opacity 0.2s ease, color 0.2s ease;
+}
+.prose :is(h2, h3, h4):hover .heading-anchor {
+	opacity: 1;
+}
+.prose .heading-anchor:hover {
+	color: var(--accent);
+}
+
+/* Cajas destacadas: > [!NOTE], [!TIP], [!IMPORTANT], [!WARNING], [!CAUTION] */
+.callout {
+	--c: var(--accent);
+	margin: 1.75rem 0;
+	padding: 0.9rem 1.15rem;
+	border: 1px solid color-mix(in srgb, var(--c) 30%, var(--border));
+	border-left: 3px solid var(--c);
+	border-radius: 0.75rem;
+	background: color-mix(in srgb, var(--c) 7%, var(--surface));
+}
+.callout::before {
+	content: attr(data-callout);
+	display: block;
+	margin-bottom: 0.25rem;
+	font-size: 0.8rem;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--c);
+}
+.callout > :first-child { margin-top: 0; }
+.callout > :last-child { margin-bottom: 0; }
+.callout-tip { --c: #047857; }
+.callout-important { --c: #7c3aed; }
+.callout-warning { --c: #b45309; }
+.callout-caution { --c: #b91c1c; }
+.dark .callout-tip { --c: #6ee7b7; }
+.dark .callout-important { --c: #c4b5fd; }
+.dark .callout-warning { --c: #fcd34d; }
+.dark .callout-caution { --c: #fca5a5; }
+
+/* Etiqueta del lenguaje en bloques de código */
+.code-lang {
+	position: absolute;
+	top: 0.7rem;
+	right: 0.9rem;
+	font: 500 0.7rem var(--font-mono);
+	color: var(--muted);
+	text-transform: lowercase;
+	pointer-events: none;
+	transition: opacity 0.2s ease;
+}
+.code-block:hover .code-lang,
+.code-block:focus-within .code-lang {
+	opacity: 0;
+}
+@media (hover: none) {
+	.code-lang { display: none; }
+}
+
+/* Fondo de la portada: retícula de puntos que se desvanece */
+.hero-grid {
+	background-image: radial-gradient(color-mix(in srgb, var(--fg) 14%, transparent) 1px, transparent 1px);
+	background-size: 22px 22px;
+	mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 30%, transparent 75%);
+}
+
+/* Diálogo de búsqueda (⌘K) */
+dialog.search-dialog {
+	margin: 10vh auto auto;
+	width: min(640px, calc(100% - 2rem));
+	max-height: 76vh;
+	overflow: auto;
+	padding: 1.1rem 1.25rem 1.25rem;
+	border: 1px solid var(--border);
+	border-radius: 1rem;
+	background: var(--surface);
+	color: var(--fg);
+	box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.45);
+}
+dialog.search-dialog[open] {
+	animation: dialog-in 0.18s ease-out;
+}
+dialog.search-dialog::backdrop {
+	background: rgb(9 9 11 / 0.45);
+	backdrop-filter: blur(4px);
+}
+@keyframes dialog-in {
+	from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+}
+@layer components {
+	.kbd {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.05rem 0.4rem;
+		border: 1px solid var(--border);
+		border-radius: 0.375rem;
+		font: 500 0.7rem var(--font-sans);
+		color: var(--muted);
+		background: var(--bg);
+	}
 }
 
 /* Pagefind UI integrado con los tokens del sitio */

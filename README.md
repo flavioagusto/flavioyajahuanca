@@ -2,13 +2,15 @@
 
 Blog en español hecho con **Astro 7**, **Tailwind CSS v4** y Markdown/MDX, desplegado en **GitHub Pages**.
 
-Incluye: modo claro/oscuro, View Transitions, resaltado de código con Shiki, fórmulas con KaTeX, tabla de contenidos, tags, paginación, RSS, sitemap, imágenes OG automáticas, buscador (Pagefind) y comentarios (Giscus).
+Incluye: modo claro/oscuro, View Transitions, resaltado de código con Shiki, fórmulas con KaTeX, cajas de nota/advertencia, tabla de contenidos, barra de progreso de lectura, posts relacionados, tags, paginación, RSS, sitemap, imágenes OG automáticas, buscador con atajo ⌘K (Pagefind) y comentarios (Giscus).
+
+**Sitio:** https://flavioagusto.github.io/flavioyajahuanca/
 
 ## Empezar
 
 ```bash
 npm install
-npm run dev        # http://localhost:4321
+npm run dev        # http://localhost:4321/flavioyajahuanca/
 ```
 
 | Comando | Qué hace |
@@ -24,9 +26,11 @@ npm run dev        # http://localhost:4321
 
 Todo lo personal está en [`src/config.ts`](src/config.ts):
 
-- `GITHUB_USER`: tu usuario de GitHub (ahora dice `tu-usuario`).
-- `SITE.url` y `SITE.base`: `url` es la dirección final del sitio. Si el repo se llama `tu-usuario.github.io`, deja `base: '/'`. Si va en una subruta (`tu-usuario.github.io/mi-blog`), pon `base: '/mi-blog'`.
-- `SITE.title`, `SITE.description`, `AUTHOR` y el menú `NAV`.
+- `GITHUB_USER` y `REPO`: ya configurados (`flavioagusto` / `flavioyajahuanca`).
+- `SITE.url` y `SITE.base`: como el repo no se llama `flavioagusto.github.io`, el sitio vive en la subruta `/flavioyajahuanca/`. Si algún día usas dominio propio o renombras el repo a `flavioagusto.github.io`, cambia `base` a `'/'`.
+- `SITE.title`, `SITE.description`, `AUTHOR`, el menú `NAV` y los temas de la portada `TOPICS`.
+
+> Enlaces internos dentro de un post: usa rutas que incluyan la subruta, por ejemplo `/flavioyajahuanca/blog/otro-post/`. En los componentes usa la función `url()` de `src/utils.ts`.
 
 Cambia también la foto: reemplaza [`src/assets/avatar.svg`](src/assets/avatar.svg) por tu imagen (por ejemplo `avatar.jpg`) y actualiza el `import` en `src/pages/index.astro` y `src/pages/sobre-mi.astro`.
 
@@ -51,9 +55,15 @@ Tu contenido aquí.
 - **Borradores:** con `draft: true` el post se ve en `npm run dev`, pero no se publica.
 - **Portadas e imágenes:** guárdalas en `src/assets/` y enlázalas con ruta relativa; Astro las optimiza.
 - **Fórmulas:** `$E = mc^2$` en línea, y `$$ ... $$` en bloque.
+- **Cajas destacadas:** al estilo GitHub. Tipos: `NOTE`, `TIP`, `IMPORTANT`, `WARNING`, `CAUTION`.
+
+  ```md
+  > [!TIP]
+  > Usa `np.linalg.lstsq` en vez de invertir la matriz.
+  ```
 - **Código:** bloques con lenguaje (` ```python `); tienen botón de copiar.
 - **Imagen OG:** se genera sola para cada post en `/og/<slug>.png`.
-- **Tiempo de lectura, tabla de contenidos, anterior/siguiente:** automáticos.
+- **Automáticos:** tiempo de lectura, tabla de contenidos, anclas `#` en los títulos, posts relacionados (por tags en común) y anterior/siguiente.
 
 ## 3. Cambiar colores y fuentes
 
@@ -79,18 +89,18 @@ Luego, en `global.css`, cambia el `@import` de Geist por `@import "@fontsource-v
 
 ## 4. Desplegar en GitHub Pages
 
-1. Crea en GitHub el repo `tu-usuario.github.io` (público).
+1. El repo es `flavioagusto/flavioyajahuanca` (debe ser público para GitHub Pages gratis).
 2. Sube el proyecto:
 
    ```bash
-   git remote add origin https://github.com/tu-usuario/tu-usuario.github.io.git
+   git remote add origin git@github.com:flavioagusto/flavioyajahuanca.git
    git push -u origin main
    ```
 
 3. En GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 4. Cada `git push` a `main` ejecuta [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) (acción oficial `withastro/action`) y publica el sitio.
 
-Si el repo tiene otro nombre (subruta), ajusta `SITE.url` y `SITE.base` en `src/config.ts` (ver paso 1).
+El sitio quedará en https://flavioagusto.github.io/flavioyajahuanca/. Si cambias el nombre del repo, ajusta `REPO` en `src/config.ts`.
 
 ## 5. Activar comentarios (Giscus)
 
@@ -100,7 +110,7 @@ Si el repo tiene otro nombre (subruta), ajusta `SITE.url` y `SITE.base` en `src/
 
    ```ts
    export const GISCUS = {
-     repo: 'tu-usuario/tu-usuario.github.io',
+     repo: 'flavioagusto/flavioyajahuanca',
      repoId: 'R_xxxxxxxx',
      category: 'Announcements',
      categoryId: 'DIC_xxxxxxxx',
@@ -119,14 +129,14 @@ Mientras estén vacíos, la sección de comentarios no aparece. El tema de Giscu
    ```
 
 2. En tu proveedor DNS:
-   - Subdominio (`blog.midominio.com`): registro **CNAME** → `tu-usuario.github.io`.
+   - Subdominio (`blog.midominio.com`): registro **CNAME** → `flavioagusto.github.io`.
    - Dominio raíz: registros **A** a `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`.
 3. En `src/config.ts` pon `url: 'https://blog.midominio.com'` y `base: '/'`.
 4. En **Settings → Pages**, escribe el dominio y activa **Enforce HTTPS**.
 
 ## Buscador
 
-Pagefind indexa el sitio al final de `npm run build`. En `npm run dev` la página `/buscar/` avisa que el índice no existe; usa `npm run build && npm run preview` para probarlo.
+Pulsa **⌘K** (Mac), **Ctrl+K** o **/** en cualquier página, o el botón *Buscar* del header. También existe la página `/buscar/`. Pagefind indexa el sitio al final de `npm run build`; en `npm run dev` avisa que el índice no existe, así que usa `npm run build && npm run preview` para probarlo.
 
 ## Estructura
 

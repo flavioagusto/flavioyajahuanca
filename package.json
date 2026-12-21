@@ -27,13 +27,15 @@
     "katex": "^0.19.1",
     "mdast-util-to-string": "^4.0.0",
     "reading-time": "^1.5.0",
+    "rehype-autolink-headings": "^7.1.0",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0",
     "satori": "^0.67.1",
     "satori-html": "^0.3.2",
     "sharp": "^0.35.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "unist-util-visit": "^5.2.0"
   },
   "devDependencies": {
     "@types/katex": "^0.16.8",
