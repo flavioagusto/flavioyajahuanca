@@ -136,9 +136,10 @@ Mientras estén vacíos, la sección de comentarios no aparece. El tema de Giscu
 
 ## Portada
 
+- **Orden:** saludo → En qué estoy trabajando → Reels → Lo que viene → Temas.
 - **Reels:** fila horizontal de tarjetas verticales (estilo YouTube Shorts / Instagram Reels). Al tocar una se abre el visor a pantalla completa justo en ese post (`/blog/?reel=<slug-del-post>`). Si nadie toca, las tarjetas se «reproducen» solas una tras otra (se pausa con el mouse encima, al tocar o con el botón ⏸).
 - **En qué estoy trabajando:** libros, cursos, certificaciones, tesis y proyectos en marcha. Se editan en [`src/data/trabajando.ts`](src/data/trabajando.ts) (aparecen en el mismo orden). Cada uno tiene su página en `/trabajando/<slug>/` con todos los posts relacionados.
-- **Dashboard de avance:** cifra de avance promedio y una barra por cada frente. Se alimenta del campo `progreso` (0–100) o de `pasos` de cada entrada en `src/data/trabajando.ts`:
+- **Dashboard de avance:** cuántos frentes hay en curso, cuántos posts escribiste sobre ellos y una barra de avance por cada uno. Se alimenta del campo `progreso` (0–100) o de `pasos` de cada entrada en `src/data/trabajando.ts`:
 
   ```ts
   progreso: 25,                                       // 25 %
@@ -146,6 +147,7 @@ Mientras estén vacíos, la sección de comentarios no aparece. El tema de Giscu
   ```
 
   Para actualizar tu avance, cambia esos números y haz push. `corto` es el nombre que se ve en la barra.
+- **Lo que viene:** lo que piensas empezar más adelante. Agrégalo en `src/data/trabajando.ts` con `estado: 'proximo'` (y si quieres `cuando: '2027'`); la sección aparece sola cuando hay al menos uno.
 - **Temas:** se editan en `TOPICS` de `src/config.ts`.
 
 ### Relacionar un post con algo en lo que estás trabajando

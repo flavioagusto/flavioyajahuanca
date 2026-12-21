@@ -1,7 +1,8 @@
 /**
- * "En qué estoy trabajando" (portada).
+ * "En qué estoy trabajando" y "Lo que viene" (portada).
  * Edita esta lista: cada elemento es una tarjeta y aparecen en este mismo orden.
- * Si la lista queda vacía, la sección no se muestra.
+ * Los que tienen `estado: 'proximo'` van a "Lo que viene"; el resto, a "En qué estoy trabajando".
+ * Si una sección queda vacía, no se muestra.
  */
 export type Trabajo = {
 	/**
@@ -28,8 +29,10 @@ export type Trabajo = {
 	 * (cursos, capítulos…): el porcentaje se calcula solo. Ej.: { hecho: 8.5, total: 12, unidad: 'cursos' }
 	 */
 	pasos?: { hecho: number; total: number; unidad: string };
-	/** Por defecto: 'en curso' */
+	/** Por defecto: 'en curso'. Con 'proximo' aparece en "Lo que viene". */
 	estado?: 'en curso' | 'terminado' | 'pausado' | 'proximo';
+	/** Solo para 'proximo' (opcional): cuándo piensas empezar, p. ej. '2027' o 'Después de la tesis' */
+	cuando?: string;
 	/** URL externa (opcional): aparece como botón en la página del trabajo */
 	enlace?: string;
 };
@@ -72,6 +75,11 @@ export const TRABAJANDO: Trabajo[] = [
 ];
 
 export const getTrabajo = (slug: string) => TRABAJANDO.find((t) => t.slug === slug);
+export const esProximo = (t: Trabajo) => t.estado === 'proximo';
+/** Lo que tengo entre manos (todo menos lo próximo) */
+export const ACTUALES = TRABAJANDO.filter((t) => !esProximo(t));
+/** Lo que voy a empezar más adelante */
+export const PROXIMOS = TRABAJANDO.filter(esProximo);
 
 const num = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 1 });
 

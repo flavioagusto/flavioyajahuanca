@@ -5,7 +5,7 @@ import AvanceDashboard from '../components/AvanceDashboard.astro';
 import Icon from '../components/Icon.astro';
 import ReelsShelf from '../components/ReelsShelf.astro';
 import { AUTHOR, TOPICS } from '../config';
-import { ESTADO_INFO, TIPO_INFO, TRABAJANDO } from '../data/trabajando';
+import { ACTUALES, ESTADO_INFO, PROXIMOS, TIPO_INFO } from '../data/trabajando';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { collectTags, getPostsWithMeta, groupPostsByTrabajo, slugifyTag, url } from '../utils';
 
@@ -15,7 +15,7 @@ const topics = TOPICS.map((t) => ({ ...t, slug: slugifyTag(t.tag), count: tagCou
 const byTrabajo = groupPostsByTrabajo(posts);
 ---
 <BaseLayout>
-	<!-- Saludo compacto + Reels sobre un mismo fondo -->
+	<!-- Saludo + En qué estoy trabajando sobre un mismo fondo -->
 	<div class="relative overflow-clip pb-4">
 		<div aria-hidden="true" class="hero-grid pointer-events-none absolute inset-0"></div>
 		<div aria-hidden="true" class="pointer-events-none absolute -top-48 left-1/2 h-[34rem] w-[64rem] -translate-x-1/2 rounded-full bg-accent/15 blur-3xl"></div>
@@ -41,18 +41,14 @@ const byTrabajo = groupPostsByTrabajo(posts);
 		</div>
 	</section>
 
-	<!-- Reels -->
-	<div class="relative"><ReelsShelf items={posts} /></div>
-	</div>
-
 	<!-- En qué estoy trabajando -->
-	{TRABAJANDO.length > 0 && (
-		<section id="trabajando" class="mx-auto max-w-5xl scroll-mt-20 px-5 pt-14">
+	{ACTUALES.length > 0 && (
+		<section id="trabajando" class="relative mx-auto max-w-5xl scroll-mt-20 px-5 pt-2">
 			<h2 class="text-xl font-semibold tracking-tight text-fg">En qué estoy trabajando</h2>
 			<p class="mt-1 text-sm text-muted">Libros, cursos y proyectos que tengo entre manos. Ábrelos para ver lo que he escrito sobre cada uno.</p>
-			<AvanceDashboard items={TRABAJANDO} posts={byTrabajo} />
+			<AvanceDashboard items={ACTUALES} posts={byTrabajo} />
 			<div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-				{TRABAJANDO.map((t, i) => {
+				{ACTUALES.map((t, i) => {
 					const tipo = TIPO_INFO[t.tipo];
 					const estado = ESTADO_INFO[t.estado ?? 'en curso'];
 					const count = byTrabajo.get(t.slug)?.length ?? 0;
@@ -84,6 +80,38 @@ const byTrabajo = groupPostsByTrabajo(posts);
 					);
 				})}
 			</div>
+		</section>
+	)}
+	</div>
+
+	<!-- Reels -->
+	<div class="pt-16"><ReelsShelf items={posts} /></div>
+
+	<!-- Lo que viene -->
+	{PROXIMOS.length > 0 && (
+		<section id="lo-que-viene" class="mx-auto max-w-5xl scroll-mt-20 px-5 pt-16">
+			<h2 class="text-xl font-semibold tracking-tight text-fg">Lo que viene</h2>
+			<p class="mt-1 text-sm text-muted">Lo que quiero empezar cuando termine lo de ahora.</p>
+			<ol class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+				{PROXIMOS.map((t, i) => (
+					<li data-reveal style={`--d:${(i % 3) * 60}ms`}>
+						<a href={url(`/trabajando/${t.slug}/`)} class="group flex h-full items-start gap-3.5 rounded-2xl border border-dashed border-border bg-surface/60 p-4 transition-colors hover:border-accent hover:bg-surface">
+							<span class="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-border bg-bg text-muted transition-colors group-hover:border-accent group-hover:text-accent">
+								<Icon name={TIPO_INFO[t.tipo].icon} class="size-4" />
+							</span>
+							<span class="min-w-0">
+								<span class="flex flex-wrap items-center gap-x-2 text-[0.7rem] font-semibold uppercase tracking-wide text-muted">
+									{TIPO_INFO[t.tipo].label}
+									{t.cuando && <span class="font-medium normal-case tracking-normal">· {t.cuando}</span>}
+								</span>
+								<span class="mt-0.5 block font-semibold leading-snug tracking-tight text-fg group-hover:text-accent">{t.titulo}</span>
+								{t.fuente && <span class="mt-0.5 block text-[0.8125rem] text-muted">{t.fuente}</span>}
+								{t.nota && <span class="mt-1.5 block text-[0.8125rem] leading-relaxed text-fg-soft">{t.nota}</span>}
+							</span>
+						</a>
+					</li>
+				))}
+			</ol>
 		</section>
 	)}
 

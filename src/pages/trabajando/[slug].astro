@@ -18,14 +18,14 @@ const { trabajo: t, items } = Astro.props;
 const tipo = TIPO_INFO[t.tipo];
 const estado = ESTADO_INFO[t.estado ?? 'en curso'];
 const avance = avanceDe(t);
-const otros = TRABAJANDO.filter((o) => o.slug !== t.slug);
+const otros = TRABAJANDO.filter((o) => o.slug !== t.slug && (o.estado === 'proximo') === (t.estado === 'proximo'));
 const description = `${tipo.label}: ${t.titulo}${t.fuente ? ` (${t.fuente})` : ''}. Posts y notas sobre lo que voy aprendiendo.`;
 ---
 <BaseLayout title={t.titulo} {description}>
 	<section class="relative overflow-clip border-b border-border/60">
 		<div aria-hidden="true" class="hero-grid pointer-events-none absolute inset-0"></div>
 		<div class="relative mx-auto max-w-5xl px-5 pb-12 pt-10 sm:pt-14">
-			<a href={url('/#trabajando')} class="link-underline text-sm font-medium text-accent">← En qué estoy trabajando</a>
+			<a href={url(t.estado === 'proximo' ? '/#lo-que-viene' : '/#trabajando')} class="link-underline text-sm font-medium text-accent">← {t.estado === 'proximo' ? 'Lo que viene' : 'En qué estoy trabajando'}</a>
 
 			<div class="mt-6 flex flex-wrap items-center gap-3">
 				<span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
@@ -72,7 +72,7 @@ const description = `${tipo.label}: ${t.titulo}${t.fuente ? ` (${t.fuente})` : '
 		) : (
 			<div class="mt-6 rounded-2xl border border-dashed border-border bg-surface/60 px-6 py-12 text-center">
 				<div class="mx-auto flex size-12 items-center justify-center rounded-full bg-accent-soft text-accent"><Icon name={tipo.icon} /></div>
-				<p class="mt-4 font-medium text-fg">Todavía no publiqué nada sobre esto.</p>
+				<p class="mt-4 font-medium text-fg">{t.estado === 'proximo' ? 'Todavía no empiezo con esto.' : 'Todavía no publiqué nada sobre esto.'}</p>
 				<p class="mt-1 text-sm text-muted">Cuando escriba notas o aprendizajes de este {tipo.label.toLowerCase()}, aparecerán aquí.</p>
 			</div>
 		)}
@@ -80,7 +80,7 @@ const description = `${tipo.label}: ${t.titulo}${t.fuente ? ` (${t.fuente})` : '
 
 	{otros.length > 0 && (
 		<section class="mx-auto max-w-5xl px-5 pt-16">
-			<h2 class="text-sm font-semibold uppercase tracking-wider text-muted">También estoy con</h2>
+			<h2 class="text-sm font-semibold uppercase tracking-wider text-muted">{t.estado === 'proximo' ? 'También tengo en la lista' : 'También estoy con'}</h2>
 			<ul class="mt-4 flex flex-wrap gap-2">
 				{otros.map((o) => (
 					<li>
