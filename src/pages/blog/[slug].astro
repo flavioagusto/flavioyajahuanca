@@ -2,7 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
 import { Image } from 'astro:assets';
-import avatar from '../../assets/avatar.svg';
+import avatar from '../../assets/avatar.jpg';
 import Giscus from '../../components/Giscus.astro';
 import TableOfContents from '../../components/TableOfContents.astro';
 import TagChip from '../../components/TagChip.astro';
@@ -86,7 +86,7 @@ const trabajos = post.data.trabajo.map(getTrabajo).filter((t) => t !== undefined
 
 				<!-- Autor -->
 				<section aria-label="Sobre el autor" class="mt-16 flex items-center gap-4 rounded-2xl border border-border bg-surface p-5 sm:p-6">
-					<Image src={avatar} alt="" width={56} height={56} class="size-14 shrink-0 rounded-full border border-border" />
+					<Image src={avatar} alt="" width={56} height={56} densities={[1, 2, 3]} class="size-14 shrink-0 rounded-full border border-border object-cover" />
 					<div class="min-w-0">
 						<p class="text-xs font-medium uppercase tracking-wider text-muted">Escrito por</p>
 						<p class="mt-0.5 font-semibold text-fg">{AUTHOR.name}</p>

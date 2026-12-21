@@ -3,6 +3,7 @@
  * Carril vertical infinito de posts, al estilo TikTok / Reels.
  * Pantalla completa (/blog/): acciones al costado en escritorio y navegación con teclado.
  * Con ?reel=<id> en la URL empieza en ese post (lo usan las tarjetas de la portada).
+ * Si nadie toca, avanza solo cada ~8 s (se puede apagar con el botón ⏸).
  */
 import { Image } from 'astro:assets';
 import { formatDate, slugifyTag, url, type PostMeta } from '../utils';
@@ -28,9 +29,16 @@ const total = items.length;
 						)}
 						<div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/20" aria-hidden="true"></div>
 
-						<p class="absolute left-4 top-4 z-10 rounded-full bg-black/35 px-3 py-1 text-xs font-medium text-white/90 backdrop-blur" aria-hidden="true">
-							{i + 1} / {total}
-						</p>
+						<div class="reel-timer absolute inset-x-3 top-2 z-10 h-[3px] overflow-hidden rounded-full bg-white/25" aria-hidden="true"><span></span></div>
+						<div class="absolute left-4 top-4 z-10 flex items-center gap-2">
+							<p class="rounded-full bg-black/35 px-3 py-1 text-xs font-medium text-white/90 backdrop-blur" aria-hidden="true">
+								{i + 1} / {total}
+							</p>
+							<button type="button" data-autoplay-toggle aria-pressed="true" aria-label="Avance automático" title="Avance automático (pausar / seguir)" class="autoplay-toggle inline-flex size-7 items-center justify-center rounded-full bg-black/35 text-white/90 backdrop-blur transition hover:bg-black/55">
+								<svg class="autoplay-pause size-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+								<svg class="autoplay-play ml-0.5 size-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+							</button>
+						</div>
 						{i === 0 && (
 							<p class="reel-hint absolute inset-x-0 top-1/3 z-10 flex flex-col items-center gap-1 text-xs font-medium text-white/80" aria-hidden="true">
 								<svg class="size-6 animate-bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
@@ -89,6 +97,7 @@ const total = items.length;
 
 	<template data-loop-template>
 		<section data-reel-separator class="reel relative flex h-full snap-start snap-always items-center justify-center bg-bg px-6 text-center">
+			<div class="reel-timer reel-timer-short absolute inset-x-3 top-2 h-[3px] overflow-hidden rounded-full bg-border" aria-hidden="true"><span></span></div>
 			<div class="max-w-sm">
 				<div class="mx-auto flex size-16 items-center justify-center rounded-full bg-accent-soft text-accent">
 					<svg class="size-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
@@ -164,6 +173,56 @@ const total = items.length;
 		feed.scrollBy({ top: dir * feed.clientHeight, behavior: 'smooth' });
 	});
 
+	// Avance automático: si nadie toca, pasa solo al siguiente reel.
+	// La barra superior es una animación CSS; al terminar (animationend) se avanza.
+	// Tocar, arrastrar, la rueda o el teclado lo pausan unos segundos; el botón ⏸ lo apaga.
+	const AUTOPLAY_KEY = 'reels-autoplay';
+	const IDLE_MS = 5000;
+	const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const autoplayOn = () => !reducedMotion() && localStorage.getItem(AUTOPLAY_KEY) !== 'off';
+
+	function syncAutoplay(root: HTMLElement) {
+		const on = autoplayOn();
+		root.toggleAttribute('data-autoplay', on);
+		root.querySelectorAll('[data-autoplay-toggle]').forEach((b) => b.setAttribute('aria-pressed', String(on)));
+	}
+
+	const idleTimers = new WeakMap<HTMLElement, number>();
+	function holdAutoplay(root: HTMLElement) {
+		root.setAttribute('data-held', '');
+		clearTimeout(idleTimers.get(root));
+		idleTimers.set(root, window.setTimeout(() => root.removeAttribute('data-held'), IDLE_MS));
+	}
+
+	function initAutoplay(feed: HTMLElement, root: HTMLElement) {
+		syncAutoplay(root);
+		for (const type of ['pointerdown', 'wheel', 'touchstart', 'keydown'] as const) {
+			feed.addEventListener(type, () => holdAutoplay(root), { passive: true });
+		}
+		feed.addEventListener('animationend', (e) => {
+			if (e.animationName !== 'reel-timer' || !root.hasAttribute('data-autoplay')) return;
+			const slide = (e.target as HTMLElement).closest('.reel');
+			if (slide?.hasAttribute('data-active')) feed.scrollBy({ top: feed.clientHeight, behavior: 'smooth' });
+		});
+	}
+
+	document.addEventListener('click', (e) => {
+		const btn = (e.target as HTMLElement).closest('[data-autoplay-toggle]');
+		const root = btn?.closest<HTMLElement>('[data-reels]');
+		if (!btn || !root) return;
+		e.stopPropagation();
+		const on = !autoplayOn();
+		localStorage.setItem(AUTOPLAY_KEY, on ? 'on' : 'off');
+		root.removeAttribute('data-held');
+		syncAutoplay(root);
+		toast(root, on ? 'Avance automático activado' : 'Avance automático en pausa');
+	});
+
+	// Pestaña oculta: pausa (la animación seguiría corriendo de fondo en algunos navegadores)
+	document.addEventListener('visibilitychange', () => {
+		document.querySelectorAll<HTMLElement>('[data-reels]').forEach((r) => r.toggleAttribute('data-hidden', document.hidden));
+	});
+
 	function initFeed(feed: HTMLElement) {
 		if (feed.hasAttribute('data-ready')) return;
 		const originals = [...feed.querySelectorAll<HTMLElement>('[data-reel]')];
@@ -183,6 +242,7 @@ const total = items.length;
 		start.setAttribute('data-active', '');
 		feed.setAttribute('data-ready', '');
 		feed.focus({ preventScroll: true });
+		initAutoplay(feed, root);
 
 		// Carril infinito: al acercarse al final se agrega otra vuelta
 		const appendRound = () => {

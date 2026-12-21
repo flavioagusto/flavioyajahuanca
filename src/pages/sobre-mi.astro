@@ -1,12 +1,12 @@
 ---
 import { Image } from 'astro:assets';
-import avatar from '../assets/avatar.svg';
+import avatar from '../assets/avatar.jpg';
 import { AUTHOR } from '../config';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 <BaseLayout title="Sobre mí" description={AUTHOR.bio}>
 	<section class="mx-auto max-w-[68ch] px-5 pb-10 pt-14 sm:pt-20">
-		<Image src={avatar} alt={`Foto de ${AUTHOR.name}`} width={96} height={96} class="size-24 rounded-full border border-border ring-4 ring-accent-soft" loading="eager" />
+		<Image src={avatar} alt={`Foto de ${AUTHOR.name}`} width={96} height={96} densities={[1, 2, 3]} class="size-24 rounded-full object-cover border border-border ring-4 ring-accent-soft" loading="eager" />
 		<h1 class="mt-6 text-4xl font-semibold tracking-tight text-fg">Sobre mí</h1>
 		<div class="prose mt-6">
 			<p>Soy <strong>{AUTHOR.name}</strong>. Me interesa entender los procesos con números: balances de masa, estadística y modelos que ayuden a tomar mejores decisiones en planta y en la oficina.</p>

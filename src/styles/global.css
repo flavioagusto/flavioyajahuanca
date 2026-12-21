@@ -489,6 +489,76 @@ dialog.search-dialog::backdrop {
 	}
 }
 
+/* Avance automático: barra de progreso tipo "historias".
+   La animación solo corre si el visor está en modo autoplay, el reel está activo
+   y nadie lo está tocando; al terminar, el script pasa al siguiente. */
+.reel-timer,
+.shelf-timer {
+	display: none;
+}
+.reel-timer > span,
+.shelf-timer > span {
+	display: block;
+	height: 100%;
+	transform-origin: left;
+	transform: scaleX(0);
+	background: currentColor;
+	border-radius: inherit;
+}
+.reel-timer {
+	color: #fff;
+}
+.reel-timer-short {
+	color: var(--accent);
+}
+@keyframes reel-timer {
+	from { transform: scaleX(0); }
+	to { transform: scaleX(1); }
+}
+.autoplay-play,
+[data-autoplay] .autoplay-pause {
+	display: inline;
+}
+.autoplay-pause,
+[data-autoplay] .autoplay-play {
+	display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+	[data-autoplay] .reel-timer {
+		display: block;
+	}
+	[data-autoplay] .reel[data-active] .reel-timer > span {
+		animation: reel-timer 8s linear forwards;
+	}
+	[data-autoplay] .reel[data-active] .reel-timer-short > span {
+		animation-duration: 3s;
+	}
+	/* Portada: la tarjeta que "se reproduce" */
+	[data-autoplay] .shelf-card[data-playing] {
+		outline: 2px solid var(--accent);
+		outline-offset: 3px;
+	}
+	[data-autoplay] .shelf-card[data-playing] .shelf-timer {
+		display: block;
+	}
+	[data-autoplay] .shelf-card[data-playing] .shelf-timer > span {
+		animation: reel-timer 4.5s linear forwards;
+	}
+	[data-autoplay] .shelf-card[data-playing] img {
+		transform: scale(1.08);
+		transition: transform 5s ease-out;
+	}
+	:is([data-held], [data-hidden], [data-hover], [data-focus], [data-offscreen]) :is(.reel-timer, .shelf-timer) > span {
+		animation-play-state: paused !important;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	/* Sin movimiento automático: tampoco tiene sentido el botón */
+	.autoplay-toggle {
+		display: none;
+	}
+}
+
 /* Fila de reels en la portada */
 .reels-shelf {
 	scrollbar-width: none;
@@ -513,6 +583,25 @@ dialog.search-dialog::backdrop {
 .shelf-card:hover {
 	transform: translateY(-4px);
 	box-shadow: 0 20px 40px -20px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+/* Dashboard de avance: las barras crecen al aparecer; el detalle sale al pasar el mouse */
+.avance-fill {
+	transform-origin: left;
+	transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i, 0) * 90ms + 150ms);
+}
+.js .avance[data-reveal]:not(.is-visible) .avance-fill {
+	transform: scaleX(0);
+}
+.avance-tip {
+	opacity: 0;
+	transform: translateY(4px);
+	transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.avance-row:hover .avance-tip,
+.avance-row:focus-visible .avance-tip {
+	opacity: 1;
+	transform: none;
 }
 
 /* Pagefind UI integrado con los tokens del sitio */

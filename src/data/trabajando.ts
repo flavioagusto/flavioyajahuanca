@@ -13,14 +13,21 @@ export type Trabajo = {
 	tipo: 'libro' | 'curso' | 'proyecto' | 'certificacion' | 'tesis' | 'otro';
 	/** Nombre del libro, curso o proyecto */
 	titulo: string;
+	/** Nombre corto para el dashboard de avance (si no, se usa el título) */
+	corto?: string;
 	/** Subtítulo (opcional) */
 	subtitulo?: string;
 	/** Autor, plataforma o institución (opcional) */
 	fuente?: string;
 	/** Una frase: por qué o qué estás aprendiendo (opcional) */
 	nota?: string;
-	/** De 0 a 100 (opcional): muestra una barra de progreso */
+	/** De 0 a 100 (opcional): avance para el dashboard */
 	progreso?: number;
+	/**
+	 * Alternativa a `progreso` cuando el avance se cuenta en unidades
+	 * (cursos, capítulos…): el porcentaje se calcula solo. Ej.: { hecho: 8.5, total: 12, unidad: 'cursos' }
+	 */
+	pasos?: { hecho: number; total: number; unidad: string };
 	/** Por defecto: 'en curso' */
 	estado?: 'en curso' | 'terminado' | 'pausado' | 'proximo';
 	/** URL externa (opcional): aparece como botón en la página del trabajo */
@@ -32,31 +39,51 @@ export const TRABAJANDO: Trabajo[] = [
 		slug: 'ibm-data-science',
 		tipo: 'certificacion',
 		titulo: 'IBM Data Science Professional Certificate',
+		corto: 'IBM Data Science',
 		fuente: 'IBM · Coursera',
+		pasos: { hecho: 8.5, total: 12, unidad: 'cursos' },
 	},
 	{
 		slug: 'wills-mineral-processing',
 		tipo: 'libro',
 		titulo: 'Mineral Processing Technology',
+		corto: 'Mineral Processing Technology (Wills)',
 		subtitulo: 'An Introduction to the Practical Aspects of Ore Treatment and Mineral Recovery',
 		fuente: 'Barry A. Wills, Tim Napier-Munn',
+		progreso: 25,
 	},
 	{
 		slug: 'oraculo-manual',
 		tipo: 'libro',
 		titulo: 'Oráculo manual y arte de prudencia',
+		corto: 'Oráculo manual (Gracián)',
 		fuente: 'Baltasar Gracián',
+		progreso: 25,
 	},
 	{
 		slug: 'tesis',
 		tipo: 'tesis',
 		titulo: 'Predicción de leyes y recuperación en flotación con machine learning',
+		corto: 'Tesis: flotación con machine learning',
 		fuente: 'Tesis de pregrado',
+		progreso: 50,
 		nota: 'Modelos que predicen las leyes de los concentrados de plomo y zinc, y sus recuperaciones, en una planta concentradora, con datos de proceso y la metodología CRISP-DM.',
 	},
 ];
 
 export const getTrabajo = (slug: string) => TRABAJANDO.find((t) => t.slug === slug);
+
+const num = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 1 });
+
+/** Avance en % (entero) y su detalle legible, o undefined si no hay dato. */
+export function avanceDe(t: Trabajo): { pct: number; detalle: string } | undefined {
+	if (t.pasos) {
+		const pct = Math.round((t.pasos.hecho / t.pasos.total) * 100);
+		return { pct, detalle: `${num.format(t.pasos.hecho)} de ${num.format(t.pasos.total)} ${t.pasos.unidad}` };
+	}
+	if (t.progreso !== undefined) return { pct: Math.round(t.progreso), detalle: `${Math.round(t.progreso)} % completado` };
+	return undefined;
+}
 
 /** Etiqueta e icono por tipo (se usan en la portada, la página del trabajo y los posts). */
 export const TIPO_INFO = {

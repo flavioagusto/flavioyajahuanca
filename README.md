@@ -32,7 +32,7 @@ Todo lo personal está en [`src/config.ts`](src/config.ts):
 
 > Enlaces internos dentro de un post: usa rutas que incluyan la subruta, por ejemplo `/flavioyajahuanca/blog/otro-post/`. En los componentes usa la función `url()` de `src/utils.ts`.
 
-Cambia también la foto: reemplaza [`src/assets/avatar.svg`](src/assets/avatar.svg) por tu imagen (por ejemplo `avatar.jpg`) y actualiza el `import` en `src/pages/index.astro` y `src/pages/sobre-mi.astro`.
+La foto de perfil es [`src/assets/avatar.jpg`](src/assets/avatar.jpg): para cambiarla, reemplaza ese archivo por otra imagen cuadrada con el mismo nombre. Astro la recorta, la comprime y le quita los metadatos al publicar. La carpeta `imagenes/` (originales) está en `.gitignore` y no se sube.
 
 ## 2. Crear un post nuevo
 
@@ -136,8 +136,16 @@ Mientras estén vacíos, la sección de comentarios no aparece. El tema de Giscu
 
 ## Portada
 
-- **Reels:** fila horizontal de tarjetas verticales (estilo YouTube Shorts / Instagram Reels). Al tocar una se abre el visor a pantalla completa justo en ese post (`/blog/?reel=<slug-del-post>`).
+- **Reels:** fila horizontal de tarjetas verticales (estilo YouTube Shorts / Instagram Reels). Al tocar una se abre el visor a pantalla completa justo en ese post (`/blog/?reel=<slug-del-post>`). Si nadie toca, las tarjetas se «reproducen» solas una tras otra (se pausa con el mouse encima, al tocar o con el botón ⏸).
 - **En qué estoy trabajando:** libros, cursos, certificaciones, tesis y proyectos en marcha. Se editan en [`src/data/trabajando.ts`](src/data/trabajando.ts) (aparecen en el mismo orden). Cada uno tiene su página en `/trabajando/<slug>/` con todos los posts relacionados.
+- **Dashboard de avance:** cifra de avance promedio y una barra por cada frente. Se alimenta del campo `progreso` (0–100) o de `pasos` de cada entrada en `src/data/trabajando.ts`:
+
+  ```ts
+  progreso: 25,                                       // 25 %
+  pasos: { hecho: 8.5, total: 12, unidad: 'cursos' }, // se muestra «8.5 de 12 cursos» y 71 %
+  ```
+
+  Para actualizar tu avance, cambia esos números y haz push. `corto` es el nombre que se ve en la barra.
 - **Temas:** se editan en `TOPICS` de `src/config.ts`.
 
 ### Relacionar un post con algo en lo que estás trabajando
@@ -160,6 +168,7 @@ El blog se muestra como un carril vertical infinito al estilo TikTok o Reels: un
 
 - Se navega deslizando, con la rueda del mouse o con las teclas **↑ ↓** (también **j / k**).
 - Al terminar los posts aparece «¡Estás al día!» y el carril vuelve a empezar.
+- **Avance automático:** si nadie toca, pasa al siguiente post cada 8 s (la barra de arriba muestra cuánto falta). Tocar, deslizar o usar el teclado lo pausa unos segundos; el botón ⏸ lo apaga y la preferencia se recuerda. Con «reducir movimiento» activado en el sistema, no se mueve solo.
 - Las portadas se recortan en vertical (9:16): usa imágenes con el motivo principal al centro.
 - La vista clásica en cuadrícula, con paginación y filtro por tags, está en `/blog/lista/`.
 

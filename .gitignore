@@ -3,3 +3,6 @@ dist/
 .astro/
 .DS_Store
 .env
+
+# Originales de imágenes (las que se usan están en src/assets/)
+imagenes/

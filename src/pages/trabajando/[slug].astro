@@ -2,7 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import Icon from '../../components/Icon.astro';
 import PostCard from '../../components/PostCard.astro';
-import { ESTADO_INFO, TIPO_INFO, TRABAJANDO } from '../../data/trabajando';
+import { avanceDe, ESTADO_INFO, TIPO_INFO, TRABAJANDO } from '../../data/trabajando';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getPostsWithMeta, groupPostsByTrabajo, url } from '../../utils';
 
@@ -17,6 +17,7 @@ export const getStaticPaths = (async () => {
 const { trabajo: t, items } = Astro.props;
 const tipo = TIPO_INFO[t.tipo];
 const estado = ESTADO_INFO[t.estado ?? 'en curso'];
+const avance = avanceDe(t);
 const otros = TRABAJANDO.filter((o) => o.slug !== t.slug);
 const description = `${tipo.label}: ${t.titulo}${t.fuente ? ` (${t.fuente})` : ''}. Posts y notas sobre lo que voy aprendiendo.`;
 ---
@@ -42,11 +43,11 @@ const description = `${tipo.label}: ${t.titulo}${t.fuente ? ` (${t.fuente})` : '
 			{t.fuente && <p class="mt-3 text-fg-soft">{t.fuente}</p>}
 			{t.nota && <p class="mt-4 max-w-[68ch] leading-relaxed text-fg-soft">{t.nota}</p>}
 
-			{t.progreso !== undefined && (
+			{avance && (
 				<div class="mt-6 max-w-sm">
-					<div class="mb-1.5 flex justify-between text-xs text-muted"><span>Progreso</span><span class="font-medium text-fg">{t.progreso} %</span></div>
-					<div class="h-2 overflow-hidden rounded-full bg-border" role="progressbar" aria-label={`Progreso de ${t.titulo}`} aria-valuemin="0" aria-valuemax="100" aria-valuenow={t.progreso}>
-						<div class="h-full rounded-full bg-accent" style={`width:${t.progreso}%`}></div>
+					<div class="mb-1.5 flex items-baseline justify-between gap-3 text-sm"><span class="text-muted">Avance · {avance.detalle}</span><span class="font-semibold tabular-nums text-fg">{avance.pct} %</span></div>
+					<div class="h-2.5 overflow-hidden rounded-[4px] bg-accent-soft" role="progressbar" aria-label={`Avance de ${t.titulo}`} aria-valuemin="0" aria-valuemax="100" aria-valuenow={avance.pct} aria-valuetext={`${avance.pct} % (${avance.detalle})`}>
+						<div class="h-full rounded-r-[4px] bg-accent" style={`width:${avance.pct}%`}></div>
 					</div>
 				</div>
 			)}

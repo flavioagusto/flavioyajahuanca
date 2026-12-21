@@ -1,0 +1,84 @@
+---
+/**
+ * Pequeño dashboard con el avance de lo que estoy trabajando.
+ * Una sola serie (el % de cada frente): un solo color, sin leyenda.
+ * Cifra principal = avance promedio; debajo, una barra por frente con su % al final.
+ * El detalle (8,5 de 12 cursos · 1 post) aparece al pasar el mouse o con el foco,
+ * y hay una tabla equivalente para lectores de pantalla.
+ */
+import Icon from './Icon.astro';
+import { avanceDe, TIPO_INFO, type Trabajo } from '../data/trabajando';
+import { url } from '../utils';
+
+interface Props {
+	items: Trabajo[];
+	/** Posts por slug de trabajo */
+	posts: Map<string, unknown[]>;
+}
+const { items, posts } = Astro.props;
+
+const filas = items
+	.map((t) => ({ t, avance: avanceDe(t), count: posts.get(t.slug)?.length ?? 0 }))
+	.filter((f): f is typeof f & { avance: NonNullable<typeof f.avance> } => f.avance !== undefined);
+
+const promedio = filas.length ? Math.round(filas.reduce((a, f) => a + f.avance.pct, 0) / filas.length) : 0;
+const enCurso = items.filter((t) => (t.estado ?? 'en curso') === 'en curso').length;
+const totalPosts = new Set(items.flatMap((t) => posts.get(t.slug) ?? [])).size;
+const postsLabel = (n: number) => (n === 0 ? 'sin posts aún' : `${n} ${n === 1 ? 'post' : 'posts'}`);
+---
+{filas.length > 0 && (
+	<div class="avance mt-5 grid gap-x-10 gap-y-6 rounded-2xl border border-border bg-surface p-5 sm:p-6 md:grid-cols-[13rem_minmax(0,1fr)]" data-reveal>
+		<!-- Cifras -->
+		<div class="flex flex-col justify-between gap-5">
+			<div>
+				<p class="text-sm text-muted">Avance promedio</p>
+				<p class="mt-1 text-5xl font-semibold tracking-tight text-fg">{promedio}<span class="ml-1 text-2xl font-medium text-muted">%</span></p>
+			</div>
+			<dl class="grid grid-cols-2 gap-3 border-t border-border pt-4 md:grid-cols-1 md:gap-2.5">
+				<div>
+					<dt class="text-xs text-muted">En curso</dt>
+					<dd class="text-lg font-semibold text-fg">{enCurso}</dd>
+				</div>
+				<div>
+					<dt class="text-xs text-muted">Posts escritos sobre esto</dt>
+					<dd class="text-lg font-semibold text-fg">{totalPosts}</dd>
+				</div>
+			</dl>
+		</div>
+
+		<!-- Una barra por frente -->
+		<ul class="flex flex-col justify-center gap-1" aria-hidden="true">
+			{filas.map(({ t, avance, count }, i) => (
+				<li>
+					<a href={url(`/trabajando/${t.slug}/`)} tabindex="-1" class="avance-row group relative block rounded-xl px-2.5 py-2 transition-colors hover:bg-accent-soft/60" style={`--i:${i}`}>
+						<span class="flex items-baseline justify-between gap-3 text-sm">
+							<span class="flex min-w-0 items-center gap-2 text-fg-soft">
+								<Icon name={TIPO_INFO[t.tipo].icon} class="size-4 shrink-0 text-muted" />
+								<span class="truncate">{t.corto ?? t.titulo}</span>
+							</span>
+							<span class="shrink-0 whitespace-nowrap font-semibold tabular-nums text-fg">{avance.pct} %</span>
+						</span>
+						<span class="mt-1.5 block h-2.5 overflow-hidden rounded-[4px] bg-accent-soft">
+							<span class="avance-fill block h-full rounded-r-[4px] bg-accent" style={`width:${avance.pct}%`}></span>
+						</span>
+						<!-- Detalle al pasar el mouse -->
+						<span class="avance-tip pointer-events-none absolute bottom-full left-2.5 z-10 mb-1 whitespace-nowrap rounded-lg border border-border bg-bg px-2.5 py-1.5 text-xs text-fg-soft shadow-lg">
+							<span class="font-semibold text-fg">{avance.detalle}</span> · {postsLabel(count)}
+						</span>
+					</a>
+				</li>
+			))}
+		</ul>
+
+		<!-- Misma información, en tabla, para lectores de pantalla -->
+		<div class="sr-only"><table>
+			<caption>Avance de lo que estoy trabajando (promedio {promedio} %)</caption>
+			<thead><tr><th scope="col">Frente</th><th scope="col">Avance</th><th scope="col">Detalle</th><th scope="col">Posts</th></tr></thead>
+			<tbody>
+				{filas.map(({ t, avance, count }) => (
+					<tr><th scope="row">{t.titulo}</th><td>{avance.pct} %</td><td>{avance.detalle}</td><td>{count}</td></tr>
+				))}
+			</tbody>
+		</table></div>
+	</div>
+)}
