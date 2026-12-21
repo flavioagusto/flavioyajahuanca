@@ -11,8 +11,9 @@ import { url } from '../utils';
 		</p>
 	</section>
 	<script>
+		import { onPageLoad } from '../scripts/lifecycle';
 		import { mountSearch } from '../scripts/search';
-		document.addEventListener('astro:page-load', async () => {
+		onPageLoad(async () => {
 			const box = document.getElementById('search');
 			if (!box) return;
 			const ok = await mountSearch(box, true);

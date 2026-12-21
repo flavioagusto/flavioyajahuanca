@@ -39,13 +39,15 @@ let counter = 0;
  * Devuelve false si el índice no existe (por ejemplo, en `npm run dev`).
  */
 export async function mountSearch(el: HTMLElement, autofocus = false): Promise<boolean> {
-	if (el.dataset.ready) {
+	if (el.dataset.ready || el.dataset.mounting) {
 		if (autofocus) el.querySelector<HTMLInputElement>('input')?.focus();
 		return true;
 	}
+	el.dataset.mounting = '1';
 	try {
 		await loadPagefind(el.dataset.bundle!);
 	} catch {
+		delete el.dataset.mounting;
 		return false;
 	}
 	el.id ||= `pagefind-${++counter}`;

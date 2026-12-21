@@ -19,9 +19,11 @@ const items = Astro.props.headings.filter((h) => h.depth === 2 || h.depth === 3)
 	[data-toc-link].is-active { color: var(--accent); border-left-color: var(--accent); font-weight: 500; }
 </style>
 <script>
-	document.addEventListener('astro:page-load', () => {
-		const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')];
+	import { onPageLoad } from '../scripts/lifecycle';
+	onPageLoad(() => {
+		const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]:not([data-bound])')];
 		if (!links.length) return;
+		links.forEach((l) => l.setAttribute('data-bound', ''));
 		const map = new Map(links.map((l) => [decodeURIComponent(l.hash.slice(1)), l]));
 		const heads = [...map.keys()].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
 		const set = (id: string) => links.forEach((l) => l.classList.toggle('is-active', map.get(id) === l));

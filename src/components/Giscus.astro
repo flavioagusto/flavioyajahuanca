@@ -9,10 +9,12 @@ const enabled = Boolean(GISCUS.repo && GISCUS.repoId && GISCUS.categoryId);
 		<div id="giscus-container" data-repo={GISCUS.repo} data-repo-id={GISCUS.repoId} data-category={GISCUS.category} data-category-id={GISCUS.categoryId}></div>
 	</section>
 	<script>
+		import { onPageLoad } from '../scripts/lifecycle';
 		const theme = () => (document.documentElement.classList.contains('dark') ? 'dark' : 'light');
-		document.addEventListener('astro:page-load', () => {
+		onPageLoad(() => {
 			const box = document.getElementById('giscus-container');
-			if (!box || box.querySelector('iframe')) return;
+			if (!box || box.dataset.loaded) return;
+			box.dataset.loaded = '1';
 			const s = document.createElement('script');
 			s.src = 'https://giscus.app/client.js';
 			s.async = true;

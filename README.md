@@ -134,6 +134,12 @@ Mientras estén vacíos, la sección de comentarios no aparece. El tema de Giscu
 3. En `src/config.ts` pon `url: 'https://blog.midominio.com'` y `base: '/'`.
 4. En **Settings → Pages**, escribe el dominio y activa **Enforce HTTPS**.
 
+## Portada
+
+- **Reels a la derecha:** los posts aparecen en un carril vertical dentro de un marco tipo celular (debajo del saludo en móvil). Se desliza ahí mismo, sin entrar al blog.
+- **En qué estoy trabajando:** libros, cursos y proyectos en marcha. Edita la lista en [`src/data/trabajando.ts`](src/data/trabajando.ts): cada elemento es una tarjeta (tipo, título, autor o plataforma, nota, progreso de 0 a 100, estado y enlace opcional), en el mismo orden en que los escribas. Si dejas la lista vacía, la sección se oculta.
+- **Temas:** se editan en `TOPICS` de `src/config.ts`.
+
 ## Vista Reels (`/blog/`)
 
 El blog se muestra como un carril vertical infinito al estilo TikTok o Reels: un post por pantalla, con su portada, título, descripción y botones de **Me gusta** (se guarda en el navegador), **Compartir** y **Leer**.

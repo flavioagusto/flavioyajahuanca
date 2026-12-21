@@ -467,24 +467,24 @@ dialog.search-dialog::backdrop {
 	50% { transform: scale(1.3); }
 }
 @media (min-width: 40rem) {
-	.reel-btn {
+	.reels-page .reel-btn {
 		color: var(--muted);
 	}
-	.reel-btn:hover {
+	.reels-page .reel-btn:hover {
 		color: var(--accent);
 	}
-	.reel-btn-icon {
+	.reels-page .reel-btn-icon {
 		background: var(--surface);
 		border: 1px solid var(--border);
 		backdrop-filter: none;
 	}
-	.reel-btn:hover .reel-btn-icon {
+	.reels-page .reel-btn:hover .reel-btn-icon {
 		border-color: var(--accent);
 	}
-	.reel-btn-label {
+	.reels-page .reel-btn-label {
 		text-shadow: none;
 	}
-	.reel-btn[aria-pressed="true"] {
+	.reels-page .reel-btn[aria-pressed="true"] {
 		color: #e11d48;
 	}
 }

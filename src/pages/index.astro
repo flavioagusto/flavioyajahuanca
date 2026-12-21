@@ -1,65 +1,127 @@
 ---
 import { Image } from 'astro:assets';
 import avatar from '../assets/avatar.svg';
-import FeaturedPost from '../components/FeaturedPost.astro';
 import Icon from '../components/Icon.astro';
-import PostCard from '../components/PostCard.astro';
-import { AUTHOR, SITE, TOPICS } from '../config';
+import ReelsFeed from '../components/ReelsFeed.astro';
+import { AUTHOR, TOPICS } from '../config';
+import { TRABAJANDO } from '../data/trabajando';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { collectTags, getPostsWithMeta, slugifyTag, url } from '../utils';
 
-const all = await getPostsWithMeta();
-const [featured, ...rest] = all;
-const recent = rest.slice(0, 4);
-const tagCounts = new Map(collectTags(all.map((i) => i.post)).map((t) => [t.slug, t.count]));
+const posts = await getPostsWithMeta();
+const tagCounts = new Map(collectTags(posts.map((i) => i.post)).map((t) => [t.slug, t.count]));
 const topics = TOPICS.map((t) => ({ ...t, slug: slugifyTag(t.tag), count: tagCounts.get(slugifyTag(t.tag)) ?? 0 }));
+
+const trabajando = TRABAJANDO.map((d) => ({ ...d, estado: d.estado ?? 'en curso' }));
+const TIPO = {
+	libro: { label: 'Libro', icon: 'book' },
+	curso: { label: 'Curso', icon: 'cap' },
+	proyecto: { label: 'Proyecto', icon: 'code' },
+	certificacion: { label: 'Certificación', icon: 'award' },
+	otro: { label: 'Otro', icon: 'spark' },
+} as const;
+const ESTADO = {
+	'en curso': { label: 'En curso', cls: 'bg-accent-soft text-accent', dot: true },
+	terminado: { label: 'Terminado', cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300', dot: false },
+	pausado: { label: 'Pausado', cls: 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300', dot: false },
+	proximo: { label: 'Próximo', cls: 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300', dot: false },
+} as const;
 ---
 <BaseLayout>
-	<!-- Portada -->
+	<!-- Portada: saludo + reels -->
 	<section class="relative overflow-hidden border-b border-border/60">
 		<div aria-hidden="true" class="hero-grid pointer-events-none absolute inset-0"></div>
 		<div aria-hidden="true" class="pointer-events-none absolute -top-48 left-1/2 h-[30rem] w-[60rem] -translate-x-1/2 rounded-full bg-accent/15 blur-3xl"></div>
-		<div class="relative mx-auto max-w-5xl px-5 pb-16 pt-16 sm:pb-24 sm:pt-24">
-			<div class="flex flex-col items-start gap-8 sm:flex-row sm:items-center">
-				<Image src={avatar} alt={`Foto de ${AUTHOR.name}`} width={120} height={120} class="size-28 shrink-0 rounded-full border border-border object-cover shadow-xl ring-4 ring-accent-soft sm:size-30" loading="eager" />
-				<div>
-					<h1 class="text-4xl font-semibold tracking-tight text-fg sm:text-6xl">
-						Hola, soy <span class="bg-gradient-to-r from-accent to-fg bg-clip-text text-transparent">{AUTHOR.name.split(' ')[0]}</span>.
-					</h1>
-					<p class="mt-5 max-w-[54ch] text-lg leading-relaxed text-muted">{SITE.description}</p>
-					<div class="mt-7 flex flex-wrap items-center gap-3 text-sm font-medium">
-						<a href={url('/blog/')} class="group inline-flex items-center gap-1.5 rounded-full bg-accent px-5 py-2.5 text-accent-fg shadow-lg shadow-accent/20 transition hover:opacity-90">
-							Leer el blog
-							<svg class="size-4 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-						</a>
-						<a href={url('/sobre-mi/')} class="rounded-full border border-border bg-surface/70 px-5 py-2.5 text-fg backdrop-blur transition hover:border-accent hover:text-accent">Sobre mí</a>
-						<span class="mx-1 hidden h-5 w-px bg-border sm:block" aria-hidden="true"></span>
+
+		<div class="relative mx-auto grid max-w-5xl items-center gap-12 px-5 pb-16 pt-12 sm:pt-16 lg:grid-cols-[1fr_340px] lg:gap-16 lg:pb-20">
+			<div>
+				<Image src={avatar} alt={`Foto de ${AUTHOR.name}`} width={112} height={112} class="size-24 rounded-full border border-border object-cover shadow-xl ring-4 ring-accent-soft sm:size-28" loading="eager" />
+				<h1 class="mt-6 text-4xl font-semibold tracking-tight text-fg sm:text-6xl">
+					Hola, soy <span class="bg-gradient-to-r from-accent to-fg bg-clip-text text-transparent">{AUTHOR.name.split(' ')[0]}</span>.
+				</h1>
+				<div class="mt-8 flex flex-wrap items-center gap-2 text-sm font-medium sm:gap-3">
+					<a href={url('/blog/')} class="group inline-flex items-center gap-1.5 rounded-full bg-accent px-5 py-2.5 text-accent-fg shadow-lg shadow-accent/20 transition hover:opacity-90">
+						Leer el blog
+						<svg class="size-4 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+					</a>
+					<a href={url('/sobre-mi/')} class="rounded-full border border-border bg-surface/70 px-5 py-2.5 text-fg backdrop-blur transition hover:border-accent hover:text-accent">Sobre mí</a>
+					<span class="mx-1 hidden h-5 w-px bg-border sm:block" aria-hidden="true"></span>
+					<span class="inline-flex items-center gap-1">
 						<a href={AUTHOR.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" class="inline-flex size-10 items-center justify-center rounded-full text-muted transition hover:bg-accent-soft hover:text-accent"><Icon name="github" /></a>
 						<a href={url('/rss.xml')} aria-label="RSS" class="inline-flex size-10 items-center justify-center rounded-full text-muted transition hover:bg-accent-soft hover:text-accent"><Icon name="rss" /></a>
-					</div>
+					</span>
 				</div>
+				<p class="mt-10 inline-flex items-center gap-2 text-sm text-muted" aria-hidden="true">
+					<span class="lg:hidden">Desliza mis posts aquí abajo</span>
+					<span class="hidden lg:inline">Desliza mis posts aquí al lado</span>
+					<svg class="size-4 rotate-90 animate-pulse lg:rotate-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+				</p>
+			</div>
+
+			<!-- Reels en un marco tipo celular -->
+			<div class="mx-auto w-full max-w-[340px]">
+				<div class="aspect-[9/16] overflow-hidden rounded-[2.25rem] border-[6px] border-zinc-900 bg-zinc-900 shadow-2xl shadow-accent/25 dark:border-zinc-800">
+					<ReelsFeed items={posts} mode="embed" />
+				</div>
+				<a href={url('/blog/')} class="link-underline mx-auto mt-4 block w-fit text-sm font-medium text-accent">Ver en pantalla completa →</a>
 			</div>
 		</div>
 	</section>
 
-	<!-- Lo más reciente -->
-	<section class="mx-auto max-w-5xl px-5 pt-16">
-		<div class="mb-8 flex items-end justify-between">
-			<h2 class="text-2xl font-semibold tracking-tight text-fg">Lo más reciente</h2>
-			<a href={url('/blog/')} class="link-underline text-sm font-medium text-accent">Ver todos →</a>
-		</div>
-		{featured && <FeaturedPost post={featured.post} minutes={featured.minutes} />}
-		{recent.length > 0 && (
-			<div class="mt-6 grid gap-6 sm:grid-cols-2">
-				{recent.map(({ post, minutes }, i) => <PostCard {post} {minutes} index={i} />)}
+	<!-- En qué estoy trabajando -->
+	{trabajando.length > 0 && (
+		<section class="mx-auto max-w-5xl px-5 pt-16">
+			<h2 class="text-2xl font-semibold tracking-tight text-fg">En qué estoy trabajando</h2>
+			<p class="mt-2 text-muted">Libros, cursos y proyectos que tengo entre manos.</p>
+			<div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+				{trabajando.map((d, i) => {
+					const tipo = TIPO[d.tipo];
+					const estado = ESTADO[d.estado];
+					const Tag = d.enlace ? 'a' : 'article';
+					return (
+						<Tag
+							href={d.enlace}
+							target={d.enlace ? '_blank' : undefined}
+							rel={d.enlace ? 'noopener noreferrer' : undefined}
+							class="card group flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5"
+							data-reveal
+							style={`--d:${(i % 3) * 70}ms`}>
+							<div class="flex items-center justify-between gap-3">
+								<span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
+									<span class="inline-flex size-9 items-center justify-center rounded-xl bg-accent-soft text-accent transition-colors group-hover:bg-accent group-hover:text-accent-fg">
+										<Icon name={tipo.icon} class="size-[18px]" />
+									</span>
+									{tipo.label}
+								</span>
+								<span class={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ${estado.cls}`}>
+									{estado.dot && <span class="size-1.5 animate-pulse rounded-full bg-current" aria-hidden="true"></span>}
+									{estado.label}
+								</span>
+							</div>
+							<h3 class="font-semibold leading-snug tracking-tight text-fg">{d.titulo}</h3>
+							{d.fuente && <p class="-mt-2 text-sm text-muted">{d.fuente}</p>}
+							{d.nota && <p class="text-sm leading-relaxed text-fg-soft">{d.nota}</p>}
+							{d.progreso !== undefined && (
+								<div class="mt-auto pt-2">
+									<div class="mb-1.5 flex justify-between text-xs text-muted">
+										<span>Progreso</span><span class="font-medium text-fg">{d.progreso} %</span>
+									</div>
+									<div class="h-1.5 overflow-hidden rounded-full bg-border" role="progressbar" aria-label={`Progreso de ${d.titulo}`} aria-valuemin="0" aria-valuemax="100" aria-valuenow={d.progreso}>
+										<div class="h-full rounded-full bg-accent" style={`width:${d.progreso}%`}></div>
+									</div>
+								</div>
+							)}
+						</Tag>
+					);
+				})}
 			</div>
-		)}
-	</section>
+		</section>
+	)}
 
 	<!-- Temas -->
 	<section class="mx-auto max-w-5xl px-5 pt-20">
 		<h2 class="text-2xl font-semibold tracking-tight text-fg">Temas</h2>
-		<p class="mt-2 text-muted">Lo que encontrarás por aquí.</p>
+		<p class="mt-2 text-muted">Lo que encontrarás en el blog.</p>
 		<div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 			{topics.map((t, i) => (
 				<a href={url(t.count ? `/tags/${t.slug}/` : '/blog/')} class="card group flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5" data-reveal style={`--d:${i * 70}ms`}>

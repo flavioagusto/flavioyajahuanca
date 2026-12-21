@@ -43,6 +43,7 @@ const { reading = false, bare = false, ...head } = Astro.props;
 			<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
 		</button>}
 		<script>
+			import { onPageLoad } from '../scripts/lifecycle';
 			// Barra de progreso de lectura y botón "volver arriba" (un solo listener)
 			let ticking = false;
 			const onScroll = () => {
@@ -58,7 +59,7 @@ const { reading = false, bare = false, ...head } = Astro.props;
 				});
 			};
 			addEventListener('scroll', onScroll, { passive: true });
-			document.addEventListener('astro:page-load', onScroll);
+			onPageLoad(onScroll);
 			document.addEventListener('click', (e) => {
 				if ((e.target as HTMLElement).closest('[data-to-top]')) {
 					const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -67,8 +68,9 @@ const { reading = false, bare = false, ...head } = Astro.props;
 			});
 
 			// Aparición suave al hacer scroll. Se reinicia en cada navegación.
-			document.addEventListener('astro:page-load', () => {
-				const els = document.querySelectorAll<HTMLElement>('[data-reveal]');
+			onPageLoad(() => {
+				const els = [...document.querySelectorAll<HTMLElement>('[data-reveal]:not([data-reveal-bound])')];
+				els.forEach((el) => el.setAttribute('data-reveal-bound', ''));
 				const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 				if (reduce || !('IntersectionObserver' in window)) {
 					els.forEach((el) => el.classList.add('is-visible'));

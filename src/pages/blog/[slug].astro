@@ -119,8 +119,9 @@ const minutes = remarkPluginFrontmatter.minutes as number;
 	</article>
 
 	<script>
+		import { onPageLoad } from '../../scripts/lifecycle';
 		// Bloques de código: etiqueta del lenguaje + botón "Copiar"
-		document.addEventListener('astro:page-load', () => {
+		onPageLoad(() => {
 			document.querySelectorAll<HTMLPreElement>('[data-code-root] pre.astro-code').forEach((pre) => {
 				if (pre.parentElement?.classList.contains('code-block')) return;
 				const wrap = document.createElement('div');
