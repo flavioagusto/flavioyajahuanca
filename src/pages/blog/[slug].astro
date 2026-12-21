@@ -37,7 +37,7 @@ const minutes = remarkPluginFrontmatter.minutes as number;
 		</header>
 
 		{cover && (
-			<div class="mx-auto mt-10 max-w-3xl overflow-hidden rounded-2xl border border-border" data-pagefind-meta="image[src]">
+			<div class="mx-auto mt-10 max-w-3xl overflow-hidden rounded-2xl border border-border">
 				<Image src={cover} alt={coverAlt} widths={[640, 960, 1280]} sizes="(min-width: 768px) 768px, 92vw" loading="eager" fetchpriority="high" class="aspect-[1200/630] w-full object-cover" />
 			</div>
 		)}
