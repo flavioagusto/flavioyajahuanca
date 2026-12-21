@@ -15,7 +15,7 @@ export const SITE = {
 	base: `/${REPO}`,
 	title: 'Flavio Yajahuanca',
 	description:
-		'Ciencia de datos, minería y metalurgia, programación y proyectos personales, desde la mirada de un ingeniero químico.',
+		'Ciencia de datos, minería y metalurgia, programación y proyectos personales.',
 	lang: 'es',
 	locale: 'es_PE',
 	postsPerPage: 6,
@@ -23,7 +23,6 @@ export const SITE = {
 
 export const AUTHOR = {
 	name: 'Flavio Yajahuanca',
-	role: 'Ingeniero químico',
 	bio: 'Escribo sobre ciencia de datos, minería y metalurgia, programación y proyectos personales.',
 	github: `https://github.com/${GITHUB_USER}`,
 	// linkedin: 'https://www.linkedin.com/in/tu-perfil',

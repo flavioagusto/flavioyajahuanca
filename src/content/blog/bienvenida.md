@@ -7,7 +7,7 @@ cover: ../../assets/covers/bienvenida.svg
 coverAlt: 'Órbitas atómicas abstractas sobre un fondo índigo'
 ---
 
-Soy ingeniero químico y trabajo en la intersección entre **procesos**, **datos** y **código**. Este blog es mi cuaderno de laboratorio público: un lugar para ordenar lo que aprendo y, con suerte, ahorrarle tiempo a alguien más.
+Trabajo en la intersección entre **procesos**, **datos** y **código**. Este blog es mi cuaderno de laboratorio público: un lugar para ordenar lo que aprendo y, con suerte, ahorrarle tiempo a alguien más.
 
 ## De qué voy a escribir
 
