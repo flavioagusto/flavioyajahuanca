@@ -4,15 +4,17 @@
  * Si la lista queda vacía, la sección no se muestra.
  */
 export type Trabajo = {
-	/** libro | curso | proyecto | certificacion | otro */
-	tipo: 'libro' | 'curso' | 'proyecto' | 'certificacion' | 'otro';
+	/** libro | curso | proyecto | certificacion | tesis | otro */
+	tipo: 'libro' | 'curso' | 'proyecto' | 'certificacion' | 'tesis' | 'otro';
 	/** Nombre del libro, curso o proyecto */
 	titulo: string;
+	/** Subtítulo (opcional) */
+	subtitulo?: string;
 	/** Autor, plataforma o institución (opcional) */
 	fuente?: string;
 	/** Una frase: por qué o qué estás aprendiendo (opcional) */
 	nota?: string;
-	/** De 0 a 100 (opcional) */
+	/** De 0 a 100 (opcional): muestra una barra de progreso */
 	progreso?: number;
 	/** Por defecto: 'en curso' */
 	estado?: 'en curso' | 'terminado' | 'pausado' | 'proximo';
@@ -22,23 +24,25 @@ export type Trabajo = {
 
 export const TRABAJANDO: Trabajo[] = [
 	{
+		tipo: 'certificacion',
+		titulo: 'IBM Data Science Professional Certificate',
+		fuente: 'IBM · Coursera',
+	},
+	{
 		tipo: 'libro',
-		titulo: 'Título del libro que estás leyendo',
-		fuente: 'Autor del libro',
-		nota: 'Reemplaza esta tarjeta con tu libro actual.',
-		progreso: 45,
+		titulo: 'Mineral Processing Technology',
+		subtitulo: 'An Introduction to the Practical Aspects of Ore Treatment and Mineral Recovery',
+		fuente: 'Barry A. Wills, Tim Napier-Munn',
 	},
 	{
-		tipo: 'curso',
-		titulo: 'Nombre del curso que estás llevando',
-		fuente: 'Plataforma o institución',
-		nota: 'Reemplaza esta tarjeta con tu curso actual.',
-		progreso: 70,
+		tipo: 'libro',
+		titulo: 'Oráculo manual y arte de prudencia',
+		fuente: 'Baltasar Gracián',
 	},
 	{
-		tipo: 'proyecto',
-		titulo: 'Nombre de tu proyecto actual',
-		fuente: 'Proyecto personal',
-		nota: 'Reemplaza esta tarjeta con el proyecto en el que estás trabajando.',
+		tipo: 'tesis',
+		titulo: 'Predicción de leyes y recuperación en flotación con machine learning',
+		fuente: 'Tesis de pregrado',
+		nota: 'Modelos que predicen las leyes de los concentrados de plomo y zinc, y sus recuperaciones, en una planta concentradora, con datos de proceso y la metodología CRISP-DM.',
 	},
 ];

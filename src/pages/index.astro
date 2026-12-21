@@ -18,6 +18,7 @@ const TIPO = {
 	curso: { label: 'Curso', icon: 'cap' },
 	proyecto: { label: 'Proyecto', icon: 'code' },
 	certificacion: { label: 'Certificación', icon: 'award' },
+	tesis: { label: 'Tesis', icon: 'cap' },
 	otro: { label: 'Otro', icon: 'spark' },
 } as const;
 const ESTADO = {
@@ -73,7 +74,7 @@ const ESTADO = {
 		<section class="mx-auto max-w-5xl px-5 pt-16">
 			<h2 class="text-2xl font-semibold tracking-tight text-fg">En qué estoy trabajando</h2>
 			<p class="mt-2 text-muted">Libros, cursos y proyectos que tengo entre manos.</p>
-			<div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+			<div class="mt-8 grid gap-4 sm:grid-cols-2">
 				{trabajando.map((d, i) => {
 					const tipo = TIPO[d.tipo];
 					const estado = ESTADO[d.estado];
@@ -85,7 +86,7 @@ const ESTADO = {
 							rel={d.enlace ? 'noopener noreferrer' : undefined}
 							class="card group flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5"
 							data-reveal
-							style={`--d:${(i % 3) * 70}ms`}>
+							style={`--d:${(i % 2) * 70}ms`}>
 							<div class="flex items-center justify-between gap-3">
 								<span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
 									<span class="inline-flex size-9 items-center justify-center rounded-xl bg-accent-soft text-accent transition-colors group-hover:bg-accent group-hover:text-accent-fg">
@@ -98,8 +99,11 @@ const ESTADO = {
 									{estado.label}
 								</span>
 							</div>
-							<h3 class="font-semibold leading-snug tracking-tight text-fg">{d.titulo}</h3>
-							{d.fuente && <p class="-mt-2 text-sm text-muted">{d.fuente}</p>}
+							<div>
+								<h3 class="font-semibold leading-snug tracking-tight text-fg">{d.titulo}</h3>
+								{d.subtitulo && <p class="mt-1 text-sm italic leading-snug text-muted">{d.subtitulo}</p>}
+								{d.fuente && <p class="mt-1.5 text-sm text-muted">{d.fuente}</p>}
+							</div>
 							{d.nota && <p class="text-sm leading-relaxed text-fg-soft">{d.nota}</p>}
 							{d.progreso !== undefined && (
 								<div class="mt-auto pt-2">
