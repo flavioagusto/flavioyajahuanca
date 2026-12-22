@@ -64,6 +64,15 @@ export const TRABAJANDO: Trabajo[] = [
 		progreso: 0,
 	},
 	{
+		slug: 'cant-hurt-me',
+		tipo: 'libro',
+		titulo: "Can't Hurt Me",
+		corto: "Can't Hurt Me (Goggins)",
+		subtitulo: 'Master Your Mind and Defy the Odds',
+		fuente: 'David Goggins',
+		progreso: 0,
+	},
+	{
 		slug: 'tesis',
 		tipo: 'tesis',
 		titulo: 'Predicción de leyes y recuperación en flotación con machine learning',

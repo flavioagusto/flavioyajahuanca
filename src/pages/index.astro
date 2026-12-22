@@ -47,7 +47,7 @@ const byTrabajo = groupPostsByTrabajo(posts);
 			<h2 class="text-xl font-semibold tracking-tight text-fg">En qué estoy trabajando</h2>
 			<p class="mt-1 text-sm text-muted">Libros, cursos y proyectos que tengo entre manos. Ábrelos para ver lo que he escrito sobre cada uno.</p>
 			<AvanceDashboard items={ACTUALES} posts={byTrabajo} />
-			<div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+			<div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
 				{ACTUALES.map((t, i) => {
 					const tipo = TIPO_INFO[t.tipo];
 					const estado = ESTADO_INFO[t.estado ?? 'en curso'];
